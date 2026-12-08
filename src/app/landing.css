@@ -142,8 +142,7 @@
   background: #2ea877;
 }
 .landing-preview-image {
-  max-height: 580px;
-  overflow: hidden;
+  width: 100%;
 }
 .landing-preview-caption {
   padding-top: 1rem;
@@ -164,9 +163,6 @@
   }
   .landing-preview-wrap {
     padding-bottom: 2rem;
-  }
-  .landing-preview-image {
-    min-width: 750px;
   }
   .landing-preview-live {
     display: none;
