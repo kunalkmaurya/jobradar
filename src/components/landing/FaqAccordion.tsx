@@ -1,64 +1,65 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-export const FAQS = [
+const faqs = [
   {
-    q: 'How does Telegram ingestion work without making any noise?',
-    a: 'Traditional Telegram bots post confirmation cards, typing animations, or celebratory stickers whenever you interact with them. Job Radar is strictly zero-decibel: it receives your private channel webhook payload asynchronously, processes the URL headless in the background, updates your database, and remains completely silent. Your channel stays 100% quiet.',
+    question: 'What can I keep track of?',
+    answer:
+      'Save job links, track each application stage, set follow-up dates, mark priorities, and keep notes and referral details with the opportunity they belong to.',
   },
   {
-    q: 'Can it parse complex Single-Page Apps (Workday, Greenhouse, Lever)?',
-    a: 'Yes. Modern enterprise portals build their job descriptions dynamically via JavaScript after page load, causing naive HTTP requests to receive blank templates. Job Radar employs a dual-tier strategy: fast DOM inspection backed by headless Chromium execution (via Jina reader and Puppeteer fallbacks) to ensure full DOM hydration before DeepSeek extraction.',
+    question: 'Can I add jobs from Telegram?',
+    answer:
+      'Yes. Share a job link with the Job Radar bot or connect a Telegram group to a pod. You can also add roles manually or pick one from the public feed.',
   },
   {
-    q: 'How is my career data protected?',
-    a: 'Job Radar is engineered as a single-user personal sanctuary. Authentication enforces a strict server-side email whitelist (only your authorized Google account can issue sessions). All job URLs, recruiter contacts, and salary records reside in your isolated Neon PostgreSQL serverless database with zero telemetry sharing.',
+    question: 'Can pod members see my applications?',
+    answer:
+      'No. A pod shares job opportunities. Your application status, notes, follow-up dates, and referral details stay in your personal pipeline.',
   },
   {
-    q: 'What happens when I find a job on desktop instead of Telegram?',
-    a: 'We provide a zero-install 1-click browser bookmarklet. Drag it once into your browser bookmarks bar. Whenever you are reading a job opening on LinkedIn, Ashby, or Workday, click the bookmarklet to push the URL directly into your pipeline with zero context switching.',
+    question: 'Does Job Radar apply to jobs for me?',
+    answer:
+      'No. You choose which roles to pursue and apply through the employer’s application page. Job Radar helps you keep track of your progress and next steps.',
+  },
+  {
+    question: 'How do AI credits work?',
+    answer:
+      'The 3-day trial includes 20 AI captures total. After the first successful paid renewal, Pro includes 20 per UTC day and 60 per subscription month. Manual entry and public feed tracking do not use credits. Billing is still in test mode.',
   },
 ];
 
 export function FaqAccordion() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-
   return (
-    <section
-      id="faq"
-      className="w-full px-6 py-24 border-t border-(--border-subtle) bg-(--bg-surface)/20"
-    >
-      <div className="max-w-3xl mx-auto space-y-10">
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center px-2 py-0.5 rounded-sm text-[11px] font-semibold tracking-wider uppercase bg-[var(--ds-background-selected,#E9F2FF)] dark:bg-[var(--ds-background-selected,#1C2B41)] text-[var(--ds-text-selected,#0C66E4)] border border-(--accent-border)">
-            Clarity & Specifications
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-(--text-primary)">
-            Frequently Answered Inquiries
-          </h2>
+    <section id="faq" className="landing-section landing-faq">
+      <div className="landing-container landing-faq-layout">
+        <div className="landing-faq-heading">
+          <p className="landing-section-intro">Common questions</p>
+          <h2>Know how it works before you begin.</h2>
+          <p>Clear answers about shared leads, private applications, and AI capture.</p>
         </div>
-
-        <div className="divide-y divide-(--border-subtle) border border-(--border-subtle) bg-(--bg-surface) rounded-md overflow-hidden shadow-xs">
-          {FAQS.map((faq, idx) => (
-            <div key={idx} className="transition-colors">
-              <button
-                onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-(--bg-surface-hover) transition-colors"
-              >
-                <span className="font-semibold text-sm text-(--text-primary)">{faq.q}</span>
-                <ChevronDown
-                  className={`w-4 h-4 text-(--text-muted) shrink-0 transition-transform ${
-                    openFaq === idx ? 'rotate-180 text-(--accent-primary)' : ''
-                  }`}
-                />
-              </button>
-              {openFaq === idx && (
-                <div className="px-5 pb-5 pt-1 text-xs text-(--text-secondary) leading-relaxed border-t border-(--border-subtle)/50">
-                  {faq.a}
-                </div>
-              )}
+        <div className="landing-faq-list">
+          {faqs.map((faq, index) => (
+            <div className="landing-faq-item" key={faq.question}>
+              <h3>
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(openFaq === index ? null : index)}
+                  aria-expanded={openFaq === index}
+                  aria-controls={`landing-faq-answer-${index}`}
+                >
+                  <span>{faq.question}</span>
+                  <ChevronDown
+                    size={19}
+                    className={openFaq === index ? 'landing-faq-chevron-open' : ''}
+                    aria-hidden="true"
+                  />
+                </button>
+              </h3>
+              {openFaq === index && <p id={`landing-faq-answer-${index}`}>{faq.answer}</p>}
             </div>
           ))}
         </div>

@@ -1,13 +1,17 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import './landing.css';
+import './landing-hero.css';
+import './landing-sections.css';
+import './landing-bottom.css';
 import {
   Navbar,
   Hero,
-  InteractiveSpecimen,
-  ArchitecturalPillars,
-  ComparisonMatrix,
+  LandingPreview,
+  HowItWorks,
   FeatureGrid,
+  PlanSection,
   FaqAccordion,
   CtaSection,
   Footer,
@@ -51,21 +55,13 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-(--bg-app) text-(--text-primary) font-sans antialiased selection:bg-(--accent-primary) selection:text-white transition-colors duration-300">
-      <div
-        className="fixed top-0 left-1/2 -translate-x-1/2 w-275 h-150 pointer-events-none opacity-25 blur-[180px] z-0"
-        style={{
-          background:
-            'radial-gradient(circle, #3178C6 0%, rgba(49, 120, 198, 0.25) 45%, transparent 75%)',
-        }}
-      />
-
+    <div className="landing-page min-h-screen bg-(--bg-app) text-(--text-primary) font-sans antialiased">
       <Navbar theme={theme} onToggleTheme={toggleTheme} isLoggedIn={isLoggedIn} />
       <Hero isLoggedIn={isLoggedIn} />
-      <InteractiveSpecimen />
-      <ArchitecturalPillars />
-      <ComparisonMatrix />
+      <LandingPreview />
+      <HowItWorks />
       <FeatureGrid isLoggedIn={isLoggedIn} />
+      <PlanSection isLoggedIn={isLoggedIn} />
       <FaqAccordion />
       <CtaSection isLoggedIn={isLoggedIn} />
       <Footer />
