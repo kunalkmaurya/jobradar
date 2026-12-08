@@ -1,5 +1,4 @@
 export const PRODUCT_LINKS = [
-  { label: 'Workflow', href: '#how-it-works' },
   { label: 'How it works', href: '#how-it-works' },
   { label: 'Features', href: '#features' },
   { label: 'FAQ', href: '#faq' },

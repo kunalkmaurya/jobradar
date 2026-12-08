@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Sun, Moon, ChevronRight } from 'lucide-react';
+import { Sun, Moon } from 'lucide-react';
 
 interface NavbarProps {
   theme: 'dark' | 'light';
@@ -13,8 +13,8 @@ interface NavbarProps {
 
 export function Navbar({ theme, onToggleTheme, isLoggedIn }: NavbarProps) {
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-(--border-subtle) bg-(--bg-surface)/90 backdrop-blur-md">
-      <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
+    <header className="sticky top-0 z-50 w-full border-b border-(--border-subtle) bg-(--bg-surface)/95 backdrop-blur-md">
+      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-3 group">
           <div className="w-8 h-8 border border-(--accent-border) bg-(--accent-primary-bg) flex items-center justify-center p-1 rounded-sm transition-colors">
             <Image
@@ -26,22 +26,13 @@ export function Navbar({ theme, onToggleTheme, isLoggedIn }: NavbarProps) {
             />
           </div>
           <div className="flex flex-col">
-            <span className="font-bold text-xs tracking-wider uppercase text-(--text-primary)">
-              JOB RADAR
-            </span>
-            <span className="text-[10px] text-(--text-muted) tracking-widest font-semibold">
-              YOUR JOB SEARCH, ORGANIZED
+            <span className="font-bold text-base tracking-tight text-(--text-primary)">
+              Job Radar
             </span>
           </div>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-7 text-xs font-semibold tracking-wider uppercase">
-          <a
-            href="#how-it-works"
-            className="text-(--text-secondary) hover:text-(--accent-primary) transition-colors"
-          >
-            Workflow
-          </a>
+        <nav className="hidden md:flex items-center gap-7 text-sm font-medium">
           <a
             href="#how-it-works"
             className="text-(--text-secondary) hover:text-(--accent-primary) transition-colors"
@@ -53,6 +44,12 @@ export function Navbar({ theme, onToggleTheme, isLoggedIn }: NavbarProps) {
             className="text-(--text-secondary) hover:text-(--accent-primary) transition-colors"
           >
             Features
+          </a>
+          <a
+            href="#plans"
+            className="text-(--text-secondary) hover:text-(--accent-primary) transition-colors"
+          >
+            Plans
           </a>
           <a
             href="#faq"
@@ -73,10 +70,9 @@ export function Navbar({ theme, onToggleTheme, isLoggedIn }: NavbarProps) {
 
           <Link
             href={isLoggedIn ? '/dashboard' : '/login'}
-            className="h-8 inline-flex items-center gap-2 px-3.5 bg-(--accent-primary) hover:bg-(--accent-primary-hover) active:bg-(--accent-primary-active) text-(--accent-primary-text) font-semibold text-xs tracking-wider uppercase rounded-sm transition-colors shadow-xs"
+            className="h-9 inline-flex items-center gap-2 px-4 bg-(--accent-primary) hover:bg-(--accent-primary-hover) text-(--accent-primary-text) font-semibold text-sm rounded-md transition-colors"
           >
             <span>{isLoggedIn ? 'Open dashboard' : 'Get started'}</span>
-            <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       </div>

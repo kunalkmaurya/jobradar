@@ -3,6 +3,7 @@ export { Hero } from './Hero';
 export { LandingPreview } from './LandingPreview';
 export { HowItWorks } from './HowItWorks';
 export { FeatureGrid } from './FeatureGrid';
+export { PlanSection } from './PlanSection';
 export { FaqAccordion } from './FaqAccordion';
 export { CtaSection } from './CtaSection';
 export { Footer } from './Footer';

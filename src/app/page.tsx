@@ -1,12 +1,17 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import './landing.css';
+import './landing-hero.css';
+import './landing-sections.css';
+import './landing-bottom.css';
 import {
   Navbar,
   Hero,
   LandingPreview,
   HowItWorks,
   FeatureGrid,
+  PlanSection,
   FaqAccordion,
   CtaSection,
   Footer,
@@ -50,16 +55,13 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="landing-page min-h-screen bg-(--bg-app) text-(--text-primary) font-sans antialiased selection:bg-(--accent-primary) selection:text-white transition-colors duration-300 overflow-hidden">
-      <div className="landing-grid" aria-hidden="true" />
-      <div className="landing-orb landing-orb-one" aria-hidden="true" />
-      <div className="landing-orb landing-orb-two" aria-hidden="true" />
-
+    <div className="landing-page min-h-screen bg-(--bg-app) text-(--text-primary) font-sans antialiased">
       <Navbar theme={theme} onToggleTheme={toggleTheme} isLoggedIn={isLoggedIn} />
-      <LandingPreview />
       <Hero isLoggedIn={isLoggedIn} />
+      <LandingPreview />
       <HowItWorks />
       <FeatureGrid isLoggedIn={isLoggedIn} />
+      <PlanSection isLoggedIn={isLoggedIn} />
       <FaqAccordion />
       <CtaSection isLoggedIn={isLoggedIn} />
       <Footer />
