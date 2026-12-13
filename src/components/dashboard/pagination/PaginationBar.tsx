@@ -25,6 +25,7 @@ export function PaginationBar({
   onPrevPage,
   onNextPage,
   className = '',
+  itemLabel = 'jobs',
 }: PaginationBarProps) {
   if (totalItems === 0) return null;
 
@@ -36,7 +37,7 @@ export function PaginationBar({
         <span className="text-(--text-muted)">
           Showing <strong className="text-(--text-primary) font-semibold">{fromItem}</strong>–
           <strong className="text-(--text-primary) font-semibold">{toItem}</strong> of{' '}
-          <strong className="text-(--text-primary) font-semibold">{totalItems}</strong> jobs
+          <strong className="text-(--text-primary) font-semibold">{totalItems}</strong> {itemLabel}
         </span>
 
         <div className="flex items-center gap-2">
@@ -45,14 +46,14 @@ export function PaginationBar({
             value={pageSize}
             options={pageSizeOptions.map((opt) => ({ value: opt, label: `${opt}` }))}
             onChange={onPageSizeChange}
-            ariaLabel="Jobs per page"
+            ariaLabel={`${itemLabel} per page`}
             direction="up"
           />
         </div>
       </div>
 
       <nav
-        aria-label="Job pagination"
+        aria-label={`${itemLabel} pagination`}
         className="flex items-center gap-1 w-full sm:w-auto justify-center sm:justify-end"
       >
         <button

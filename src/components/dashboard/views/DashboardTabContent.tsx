@@ -7,6 +7,7 @@ import { AnalyticsView } from './AnalyticsView';
 import { SettingsView } from './SettingsView';
 import { ProfileView } from './ProfileView';
 import { ResumesView } from './ResumesView';
+import { CompaniesView } from './CompaniesView';
 import { FeedView } from '../feed/FeedView';
 import { PodFeedView } from '../pod/PodFeedView';
 import { PipelineMetrics } from './pipelineViewTypes';
@@ -110,6 +111,8 @@ export function DashboardTabContent(props: DashboardTabContentProps) {
           isSyncing={isSyncing}
         />
       )}
+
+      {activeTab === 'companies' && <CompaniesView refreshTrigger={props.refreshTrigger} />}
 
       {activeTab === 'resumes' && <ResumesView />}
 

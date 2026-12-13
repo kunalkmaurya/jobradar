@@ -1,10 +1,19 @@
 'use client';
 
 import React from 'react';
-import { LayoutDashboard, Users, Globe, FileText, BarChart3, Settings2, User } from 'lucide-react';
+import {
+  LayoutDashboard,
+  Users,
+  Globe,
+  Building2,
+  FileText,
+  BarChart3,
+  Settings2,
+  User,
+} from 'lucide-react';
 
 export type DashboardTab =
-  'dashboard' | 'pod' | 'feed' | 'resumes' | 'analytics' | 'settings' | 'profile';
+  'dashboard' | 'pod' | 'feed' | 'companies' | 'resumes' | 'analytics' | 'settings' | 'profile';
 
 export const DASHBOARD_TAB_MAP: Record<
   DashboardTab,
@@ -13,6 +22,7 @@ export const DASHBOARD_TAB_MAP: Record<
   dashboard: { label: 'Dashboard', icon: LayoutDashboard },
   pod: { label: 'Pod Feed', icon: Users },
   feed: { label: 'Explore', icon: Globe },
+  companies: { label: 'Companies', icon: Building2 },
   resumes: { label: 'Resumes', icon: FileText },
   analytics: { label: 'Analytics', icon: BarChart3 },
   settings: { label: 'Settings', icon: Settings2 },
@@ -54,6 +64,7 @@ export function DashboardNavTabs({
       ? [{ id: 'pod' as const, label: 'Pod Feed', icon: Users, badge: podJobCount }]
       : []),
     { id: 'feed' as const, label: 'Explore', icon: Globe },
+    { id: 'companies' as const, label: 'Companies', icon: Building2 },
     { id: 'resumes' as const, label: 'Resumes', icon: FileText },
     { id: 'analytics' as const, label: 'Analytics', icon: BarChart3 },
     { id: 'settings' as const, label: 'Settings', icon: Settings2 },

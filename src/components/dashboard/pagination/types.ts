@@ -16,6 +16,7 @@ export interface PaginationBarProps {
   onPrevPage: () => void;
   onNextPage: () => void;
   className?: string;
+  itemLabel?: string;
 }
 
 export interface UsePaginationOptions {

@@ -33,6 +33,7 @@ export async function proxy(request: NextRequest) {
 
   // 2. Allow public endpoints
   if (
+    pathname === '/api/public/opportunities' ||
     PUBLIC_PATHS.some((path) => pathname === path || (path !== '/' && pathname.startsWith(path)))
   ) {
     // If user is already authenticated and visits /login, redirect to /dashboard
