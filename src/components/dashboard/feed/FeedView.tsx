@@ -1,14 +1,17 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useFeedJobs } from './useFeedJobs';
 import { useFeedViewMode } from './useFeedViewMode';
 import { useFeedPagination } from './useFeedPagination';
 import { FeedHeader } from './FeedHeader';
 import { FeedCard } from './FeedCard';
+import { FeedJobPreview } from './FeedJobPreview';
+import { FeedJobItem } from './useFeedJobs';
 import { FeedListView } from './FeedListView';
 import { PaginationBar } from '../pagination/PaginationBar';
+import { ApplyInAppDialog } from './ApplyInAppDialog';
 
 interface FeedViewProps {
   onJobTracked?: () => void;
@@ -19,6 +22,18 @@ interface FeedViewProps {
 
 export function FeedView({ onJobTracked, refreshTrigger, onSync, isSyncing }: FeedViewProps) {
   const [viewMode, setViewMode] = useFeedViewMode();
+  const [previewJob, setPreviewJob] = useState<FeedJobItem | null>(null);
+  const [applyJob, setApplyJob] = useState<FeedJobItem | null>(null);
+  const [appliedIds, setAppliedIds] = useState<string[]>([]);
+  useEffect(() => {
+    fetch('/api/applications')
+      .then((response) => response.json())
+      .then((data) => {
+        if (Array.isArray(data.applications))
+          setAppliedIds(data.applications.map((item: { jobId: string }) => item.jobId));
+      })
+      .catch(() => {});
+  }, []);
   const { feedJobs, isLoading, searchQuery, setSearchQuery, trackingId, trackJob, untrackJob } =
     useFeedJobs({
       initialFeedType: 'public',
@@ -65,6 +80,7 @@ export function FeedView({ onJobTracked, refreshTrigger, onSync, isSyncing }: Fe
                   <FeedCard
                     key={job.id}
                     job={job}
+                    onPreview={setPreviewJob}
                     isTracking={trackingId === job.id}
                     onTrack={trackJob}
                     onUntrack={untrackJob}
@@ -77,12 +93,25 @@ export function FeedView({ onJobTracked, refreshTrigger, onSync, isSyncing }: Fe
                 trackingId={trackingId}
                 onTrack={trackJob}
                 onUntrack={untrackJob}
+                onApply={setApplyJob}
+                appliedIds={appliedIds}
               />
             )}
           </div>
         )}
       </div>
 
+      <FeedJobPreview
+        job={previewJob}
+        onClose={() => setPreviewJob(null)}
+        onApply={setApplyJob}
+        applied={!!previewJob && appliedIds.includes(previewJob.id)}
+      />
+      <ApplyInAppDialog
+        job={applyJob}
+        onClose={() => setApplyJob(null)}
+        onSubmitted={(id) => setAppliedIds((ids) => [...ids, id])}
+      />
       <div className="mt-auto shrink-0 pt-2 sticky bottom-0 z-20">
         <div className="border border-(--border-subtle) rounded-xs bg-(--bg-surface) shadow-xs">
           <PaginationBar

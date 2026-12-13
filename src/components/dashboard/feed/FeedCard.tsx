@@ -7,13 +7,21 @@ import { FeedTrackButton } from './FeedTrackButton';
 
 interface FeedCardProps {
   job: FeedJobItem;
+  onPreview: (job: FeedJobItem) => void;
   isTracking: boolean;
   onTrack: (jobId: string) => void;
   onUntrack?: (jobId: string) => void;
   onDelete?: (jobId: string) => void;
 }
 
-export function FeedCard({ job, isTracking, onTrack, onUntrack, onDelete }: FeedCardProps) {
+export function FeedCard({
+  job,
+  onPreview,
+  isTracking,
+  onTrack,
+  onUntrack,
+  onDelete,
+}: FeedCardProps) {
   const formattedDate = new Date(job.createdAt).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
@@ -57,12 +65,14 @@ export function FeedCard({ job, isTracking, onTrack, onUntrack, onDelete }: Feed
             </span>
           </div>
 
-          <h3
-            className="font-semibold text-xs text-(--text-primary) truncate group-hover:text-(--accent-blue-bright) transition-colors"
+          <button
+            type="button"
+            onClick={() => onPreview(job)}
+            className="block w-full text-left font-semibold text-xs text-(--text-primary) truncate group-hover:text-(--accent-blue-bright) transition-colors cursor-pointer"
             title={job.role}
           >
             {job.role}
-          </h3>
+          </button>
         </div>
       </div>
 
@@ -109,7 +119,7 @@ export function FeedCard({ job, isTracking, onTrack, onUntrack, onDelete }: Feed
             rel="noopener noreferrer"
             className="h-8 inline-flex items-center gap-1.5 text-xs font-semibold text-(--text-secondary) hover:text-(--text-primary) border border-(--border-subtle) hover:border-(--border-strong) bg-(--bg-surface) hover:bg-(--bg-surface-hover) px-3 rounded-sm transition-colors cursor-pointer"
           >
-            <span>Apply</span>
+            <span>View job</span>
             <ExternalLink className="w-3 h-3 text-(--text-muted)" />
           </a>
           {onDelete && (

@@ -1,11 +1,13 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useFeedJobs } from '../feed/useFeedJobs';
 import { useFeedViewMode } from '../feed/useFeedViewMode';
 import { useFeedPagination } from '../feed/useFeedPagination';
 import { FeedCard } from '../feed/FeedCard';
+import { FeedJobPreview } from '../feed/FeedJobPreview';
+import { FeedJobItem } from '../feed/useFeedJobs';
 import { FeedListView } from '../feed/FeedListView';
 import { AddPublicJobModal } from '../feed/AddPublicJobModal';
 import { PaginationBar } from '../pagination/PaginationBar';
@@ -21,6 +23,7 @@ interface PodFeedViewProps {
 
 export function PodFeedView({ onJobTracked, refreshTrigger, onOpenInviteModal }: PodFeedViewProps) {
   const [viewMode, setViewMode] = useFeedViewMode();
+  const [previewJob, setPreviewJob] = useState<FeedJobItem | null>(null);
   const pod = usePodManager();
   const feed = useFeedJobs({ initialFeedType: 'pod', onJobTracked, refreshTrigger });
 
@@ -80,6 +83,7 @@ export function PodFeedView({ onJobTracked, refreshTrigger, onOpenInviteModal }:
                   <FeedCard
                     key={job.id}
                     job={job}
+                    onPreview={setPreviewJob}
                     isTracking={feed.trackingId === job.id}
                     onTrack={feed.trackJob}
                     onUntrack={feed.untrackJob}
@@ -100,6 +104,7 @@ export function PodFeedView({ onJobTracked, refreshTrigger, onOpenInviteModal }:
         )}
       </div>
 
+      <FeedJobPreview job={previewJob} onClose={() => setPreviewJob(null)} />
       <div className="mt-auto shrink-0 pt-2 sticky bottom-0 z-20">
         <div className="border border-(--border-subtle) rounded-xs bg-(--bg-surface) shadow-xs">
           <PaginationBar

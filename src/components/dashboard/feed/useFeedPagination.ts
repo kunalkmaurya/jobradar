@@ -35,4 +35,3 @@ export function useFeedPagination(totalItems: number) {
 
   return pagination;
 }
-

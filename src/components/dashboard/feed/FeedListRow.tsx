@@ -7,6 +7,7 @@ import { FeedTrackButton } from './FeedTrackButton';
 
 interface FeedListRowProps {
   job: FeedJobItem;
+  onPreview: (job: FeedJobItem) => void;
   trackingId: string | null;
   onTrack: (jobId: string) => void;
   onUntrack?: (jobId: string) => void;
@@ -26,7 +27,14 @@ const getInitials = (c: string) =>
 const isUnspec = (v?: string | null, def = '') =>
   !v || v === 'N/A' || v === 'Not Specified' || v === def;
 
-export function FeedListRow({ job, trackingId, onTrack, onUntrack, onDelete }: FeedListRowProps) {
+export function FeedListRow({
+  job,
+  onPreview,
+  trackingId,
+  onTrack,
+  onUntrack,
+  onDelete,
+}: FeedListRowProps) {
   const formattedDate = new Date(job.createdAt).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
@@ -38,7 +46,10 @@ export function FeedListRow({ job, trackingId, onTrack, onUntrack, onDelete }: F
   const displayExp = isExpUnspecified ? 'Not Specified' : job.exp;
 
   return (
-    <tr className="hover:bg-(--bg-surface-hover) transition-colors group">
+    <tr
+      onClick={() => onPreview(job)}
+      className="hover:bg-(--bg-surface-hover) transition-colors group cursor-pointer"
+    >
       <td className="py-3 px-4">
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 border border-(--accent-border) bg-(--accent-primary-bg) flex items-center justify-center font-bold text-[10px] tracking-wider text-(--accent-blue-bright) rounded-sm shrink-0 select-none">
@@ -50,12 +61,17 @@ export function FeedListRow({ job, trackingId, onTrack, onUntrack, onDelete }: F
         </div>
       </td>
       <td className="py-3 px-3">
-        <span
-          className="font-medium text-(--text-primary) truncate block max-w-[220px]"
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onPreview(job);
+          }}
+          className="font-medium text-(--text-primary) truncate block max-w-[220px] text-left cursor-pointer hover:text-(--accent-blue-bright)"
           title={job.role}
         >
           {job.role}
-        </span>
+        </button>
       </td>
       <td className="py-3 px-3">
         <span
@@ -88,31 +104,37 @@ export function FeedListRow({ job, trackingId, onTrack, onUntrack, onDelete }: F
         <div className="inline-flex items-center justify-end gap-1.5">
           <a
             href={job.link}
+            onClick={(event) => event.stopPropagation()}
             target="_blank"
             rel="noopener noreferrer"
-            className="h-7 w-[68px] inline-flex items-center justify-center gap-1 text-xs text-(--text-secondary) hover:text-(--text-primary) border border-(--border-subtle) hover:border-(--border-strong) bg-(--bg-surface) hover:bg-(--bg-surface-hover) rounded-sm transition-colors shrink-0"
+            className="h-7 w-[82px] inline-flex items-center justify-center gap-1 text-xs text-(--text-secondary) hover:text-(--text-primary) border border-(--border-subtle) hover:border-(--border-strong) bg-(--bg-surface) hover:bg-(--bg-surface-hover) rounded-sm transition-colors shrink-0"
           >
-            <span>Apply</span>
+            <span>View job</span>
             <ExternalLink className="w-3 h-3 text-(--text-muted) shrink-0" />
           </a>
           {onDelete && (
             <button
               type="button"
-              onClick={() => onDelete(job.id)}
+              onClick={(event) => {
+                event.stopPropagation();
+                onDelete(job.id);
+              }}
               title="Delete from pod feed"
               className="h-7 w-7 inline-flex items-center justify-center text-(--text-muted) hover:text-red-500 hover:bg-red-500/10 rounded-sm border border-(--border-subtle) hover:border-red-500/30 transition-colors cursor-pointer"
             >
               <Trash2 className="w-3 h-3" />
             </button>
           )}
-          <FeedTrackButton
-            jobId={job.id}
-            isTracked={Boolean(job.isTracked)}
-            isTracking={trackingId === job.id}
-            onTrack={onTrack}
-            onUntrack={onUntrack}
-            size="sm"
-          />
+          <div onClick={(event) => event.stopPropagation()}>
+            <FeedTrackButton
+              jobId={job.id}
+              isTracked={Boolean(job.isTracked)}
+              isTracking={trackingId === job.id}
+              onTrack={onTrack}
+              onUntrack={onUntrack}
+              size="sm"
+            />
+          </div>
         </div>
       </td>
     </tr>
