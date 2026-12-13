@@ -6,4 +6,6 @@ build
 public
 package-lock.json
 *.log
+docs/job-radar-market-research.html
+.codex/
 
