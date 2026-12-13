@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   useDashboardJobs,
   useJobDrawer,
@@ -14,10 +14,13 @@ import {
 } from '@/components/dashboard';
 
 function DashboardContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
-  const [activeNavTab, setActiveNavTab] = useState<DashboardTab>(
-    () => (searchParams.get('tab') as DashboardTab) || 'dashboard'
-  );
+  const activeNavTab = (searchParams.get('tab') as DashboardTab) || 'dashboard';
+  const handleTabChange = (tab: DashboardTab) => {
+    const nextUrl = tab === 'dashboard' ? '/dashboard' : `/dashboard?tab=${tab}`;
+    router.replace(nextUrl, { scroll: false });
+  };
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isBookmarkletOpen, setIsBookmarkletOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -54,7 +57,7 @@ function DashboardContent() {
     <div className="h-screen flex bg-(--bg-app) text-(--text-primary) overflow-hidden">
       <DashboardSidebar
         activeTab={activeNavTab}
-        onTabChange={setActiveNavTab}
+        onTabChange={handleTabChange}
         jobCount={jobs.length}
         currentUser={currentUser}
         theme={theme}

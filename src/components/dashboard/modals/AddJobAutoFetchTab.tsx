@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import { Sparkles } from 'lucide-react';
+import Link from 'next/link';
+import { useBillingStatus } from '../billing/useBillingStatus';
 
 interface AddJobAutoFetchTabProps {
   onSuccess: () => Promise<void>;
@@ -11,6 +13,10 @@ interface AddJobAutoFetchTabProps {
 export function AddJobAutoFetchTab({ onSuccess, onClose }: AddJobAutoFetchTabProps) {
   const [fetchUrl, setFetchUrl] = useState('');
   const [isScraping, setIsScraping] = useState(false);
+  const billing = useBillingStatus();
+  const canExtract =
+    !billing?.enabled ||
+    (billing.plan !== 'free' && billing.dailyRemaining > 0 && billing.creditsRemaining > 0);
 
   const handleAutoFetch = async () => {
     if (!fetchUrl) return;
@@ -24,6 +30,7 @@ export function AddJobAutoFetchTab({ onSuccess, onClose }: AddJobAutoFetchTabPro
       const json = await res.json();
       if (json.success) {
         await onSuccess();
+        window.dispatchEvent(new Event('job-radar:billing-updated'));
         onClose();
         setFetchUrl('');
       } else {
@@ -41,6 +48,20 @@ export function AddJobAutoFetchTab({ onSuccess, onClose }: AddJobAutoFetchTabPro
       <p className="text-xs text-(--text-secondary) leading-relaxed">
         Paste any job URL from Workday, Greenhouse, Lever, LinkedIn, or company career sites.
       </p>
+      {billing?.enabled && (
+        <p className="rounded-sm border border-(--accent-border) bg-(--accent-primary-bg)/50 px-3 py-2 text-xs text-(--text-secondary)">
+          {billing.plan !== 'free'
+            ? `${billing.dailyRemaining} AI captures left today · ${billing.creditsRemaining} ${billing.plan === 'trial' ? 'in your trial' : 'this billing period'}`
+            : 'An active Pro subscription is required for AI extraction.'}{' '}
+          <Link
+            href="/dashboard?tab=billing"
+            onClick={onClose}
+            className="font-semibold text-(--accent-primary) hover:underline"
+          >
+            View billing
+          </Link>
+        </p>
+      )}
       <input
         type="url"
         placeholder="https://..."
@@ -50,7 +71,7 @@ export function AddJobAutoFetchTab({ onSuccess, onClose }: AddJobAutoFetchTabPro
       />
       <button
         onClick={handleAutoFetch}
-        disabled={!fetchUrl || isScraping}
+        disabled={!fetchUrl || isScraping || !canExtract}
         className="w-full h-8 flex items-center justify-center gap-2 bg-(--accent-primary) hover:bg-(--accent-primary-hover) disabled:opacity-50 text-(--accent-primary-text) text-xs font-semibold rounded-sm transition-colors shadow-xs cursor-pointer"
       >
         <Sparkles className={`w-3.5 h-3.5 ${isScraping ? 'animate-spin' : ''}`} />

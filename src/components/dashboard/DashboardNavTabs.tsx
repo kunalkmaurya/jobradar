@@ -8,12 +8,21 @@ import {
   Building2,
   FileText,
   BarChart3,
+  CreditCard,
   Settings2,
   User,
 } from 'lucide-react';
 
 export type DashboardTab =
-  'dashboard' | 'pod' | 'feed' | 'companies' | 'resumes' | 'analytics' | 'settings' | 'profile';
+  | 'dashboard'
+  | 'pod'
+  | 'feed'
+  | 'companies'
+  | 'resumes'
+  | 'analytics'
+  | 'billing'
+  | 'settings'
+  | 'profile';
 
 export const DASHBOARD_TAB_MAP: Record<
   DashboardTab,
@@ -25,6 +34,7 @@ export const DASHBOARD_TAB_MAP: Record<
   companies: { label: 'Companies', icon: Building2 },
   resumes: { label: 'Resumes', icon: FileText },
   analytics: { label: 'Analytics', icon: BarChart3 },
+  billing: { label: 'Billing', icon: CreditCard },
   settings: { label: 'Settings', icon: Settings2 },
   profile: { label: 'Profile', icon: User },
 };
@@ -67,6 +77,7 @@ export function DashboardNavTabs({
     { id: 'companies' as const, label: 'Companies', icon: Building2 },
     { id: 'resumes' as const, label: 'Resumes', icon: FileText },
     { id: 'analytics' as const, label: 'Analytics', icon: BarChart3 },
+    { id: 'billing' as const, label: 'Billing', icon: CreditCard },
     { id: 'settings' as const, label: 'Settings', icon: Settings2 },
     { id: 'profile' as const, label: 'Profile', icon: User },
   ];

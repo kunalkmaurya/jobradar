@@ -8,6 +8,8 @@ import { SettingsView } from './SettingsView';
 import { ProfileView } from './ProfileView';
 import { ResumesView } from './ResumesView';
 import { CompaniesView } from './CompaniesView';
+import { BillingView } from './BillingView';
+import { DashboardCreditCard } from '../billing/DashboardCreditCard';
 import { FeedView } from '../feed/FeedView';
 import { PodFeedView } from '../pod/PodFeedView';
 import { PipelineMetrics } from './pipelineViewTypes';
@@ -65,36 +67,39 @@ export function DashboardTabContent(props: DashboardTabContentProps) {
   return (
     <div className="w-full px-3 sm:px-5 py-4 sm:py-6 flex-1 flex flex-col min-h-full">
       {activeTab === 'dashboard' && (
-        <PipelineView
-          timelineFilter={props.timelineFilter}
-          onSelectTimeline={props.setTimelineFilter}
-          customRange={props.customRange}
-          onCustomRangeChange={props.setCustomRange}
-          timelineScopedJobs={props.timelineScopedJobs}
-          totalJobsCount={jobs.length}
-          isLoading={props.isLoading}
-          metrics={metrics}
-          searchQuery={props.searchQuery}
-          onSearchChange={props.setSearchQuery}
-          staleCount={props.staleCount}
-          staleOnlyFilter={props.staleOnlyFilter}
-          onToggleStaleFilter={() => props.setStaleOnlyFilter(!props.staleOnlyFilter)}
-          viewMode={props.viewMode}
-          onSelectViewMode={props.setViewMode}
-          filteredJobs={props.filteredJobs}
-          statusFilter={props.statusFilter}
-          onSelectStatus={props.setStatusFilter}
-          nowTime={props.nowTime}
-          onSelectJob={props.setDrawerJob}
-          onStatusChange={props.onJobStatusChange}
-          onToggleImportant={props.handleToggleImportant}
-          onApplyAndAdvance={props.handleApplyAndAdvance}
-          onDeleteJob={props.onJobDelete}
-          onSync={onSync}
-          isSyncing={isSyncing}
-        />
+        <>
+          <DashboardCreditCard />
+          <div className="h-5" />
+          <PipelineView
+            timelineFilter={props.timelineFilter}
+            onSelectTimeline={props.setTimelineFilter}
+            customRange={props.customRange}
+            onCustomRangeChange={props.setCustomRange}
+            timelineScopedJobs={props.timelineScopedJobs}
+            totalJobsCount={jobs.length}
+            isLoading={props.isLoading}
+            metrics={metrics}
+            searchQuery={props.searchQuery}
+            onSearchChange={props.setSearchQuery}
+            staleCount={props.staleCount}
+            staleOnlyFilter={props.staleOnlyFilter}
+            onToggleStaleFilter={() => props.setStaleOnlyFilter(!props.staleOnlyFilter)}
+            viewMode={props.viewMode}
+            onSelectViewMode={props.setViewMode}
+            filteredJobs={props.filteredJobs}
+            statusFilter={props.statusFilter}
+            onSelectStatus={props.setStatusFilter}
+            nowTime={props.nowTime}
+            onSelectJob={props.setDrawerJob}
+            onStatusChange={props.onJobStatusChange}
+            onToggleImportant={props.handleToggleImportant}
+            onApplyAndAdvance={props.handleApplyAndAdvance}
+            onDeleteJob={props.onJobDelete}
+            onSync={onSync}
+            isSyncing={isSyncing}
+          />
+        </>
       )}
-
       {activeTab === 'pod' && (
         <PodFeedView
           onJobTracked={props.onJobTracked}
@@ -128,6 +133,8 @@ export function DashboardTabContent(props: DashboardTabContentProps) {
           nowTime={props.nowTime}
         />
       )}
+
+      {activeTab === 'billing' && <BillingView />}
 
       {activeTab === 'settings' && (
         <SettingsView

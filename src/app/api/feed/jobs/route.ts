@@ -5,6 +5,7 @@ import { desc, eq, ilike, or, isNull, and, count } from 'drizzle-orm';
 import { getSessionFromCookies } from '@/lib/auth';
 import { processJobLink } from '@/lib/ingestion';
 import { getOrCreateUserPod, deletePodJob } from '@/lib/workspace';
+import { BillingError } from '@/lib/billing';
 
 export async function GET(request: Request) {
   try {
@@ -197,6 +198,12 @@ export async function POST(request: Request) {
     );
     return NextResponse.json({ success: true, data: result });
   } catch (error: unknown) {
+    if (error instanceof BillingError) {
+      return NextResponse.json(
+        { success: false, error: { code: error.code, message: error.message } },
+        { status: 402 }
+      );
+    }
     console.error('[API /api/feed/jobs POST Error]:', error);
     const errCode = (error as { code?: string })?.code;
     if (errCode === '23505') {

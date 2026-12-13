@@ -3,12 +3,19 @@ import { db } from '@/db';
 import { jobs } from '@/db/schema';
 import { desc, eq, and, gte, isNull, or, isNotNull } from 'drizzle-orm';
 import { processJobLink } from '@/lib/ingestion';
-import { getSessionFromCookies, isAdminEmail } from '@/lib/auth';
+import { getSessionFromCookies } from '@/lib/auth';
+import { recordTelemetry } from '@/lib/telemetry';
+import { BillingError, billingEnabled } from '@/lib/billing';
 
 export async function GET(request: Request) {
   try {
     const session = await getSessionFromCookies();
-    const isUserAdmin = !session || session.role === 'admin' || isAdminEmail(session?.email || '');
+    if (!session)
+      return NextResponse.json(
+        { success: false, error: 'Authentication required' },
+        { status: 401 }
+      );
+    const isUserAdmin = session.role === 'admin' || session.role === 'superadmin';
 
     if (session?.sub && isUserAdmin) {
       try {
@@ -79,6 +86,12 @@ export async function POST(request: Request) {
   try {
     const session = await getSessionFromCookies();
     const userId = session?.sub || null;
+    if (billingEnabled() && !userId) {
+      return NextResponse.json(
+        { success: false, error: { message: 'Sign in to add jobs' } },
+        { status: 401 }
+      );
+    }
 
     const body = await request.json();
     const {
@@ -122,12 +135,33 @@ export async function POST(request: Request) {
         })
         .returning();
 
+      await recordTelemetry({
+        name: 'job_saved',
+        actorUserId: userId,
+        outcome: 'success',
+        source: 'manual',
+      });
+
       return NextResponse.json({ success: true, data: inserted[0] });
     }
 
     const result = await processJobLink(link, 'manual', userId || undefined, 'personal');
+    if (result && 'success' in result && result.success) {
+      await recordTelemetry({
+        name: 'job_saved',
+        actorUserId: userId,
+        outcome: 'success',
+        source: 'manual',
+      });
+    }
     return NextResponse.json({ success: true, data: result });
   } catch (error: unknown) {
+    if (error instanceof BillingError) {
+      return NextResponse.json(
+        { success: false, error: { code: error.code, message: error.message } },
+        { status: 402 }
+      );
+    }
     console.error('[API /api/jobs POST Error]:', error);
     const errCode = (error as { code?: string })?.code;
     if (errCode === '23505') {

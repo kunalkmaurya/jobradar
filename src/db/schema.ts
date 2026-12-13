@@ -39,6 +39,32 @@ export const users = pgTable(
   ]
 );
 
+export const billingSubscriptions = pgTable(
+  'billing_subscriptions',
+  {
+    userId: uuid('user_id')
+      .primaryKey()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    providerSubscriptionId: varchar('provider_subscription_id', { length: 100 }).unique(),
+    providerCustomerId: varchar('provider_customer_id', { length: 100 }),
+    status: varchar('status', { length: 30 }).default('pending').notNull(),
+    periodStart: timestamp('period_start', { withTimezone: true }),
+    periodEnd: timestamp('period_end', { withTimezone: true }),
+    creditsUsed: integer('credits_used').default(0).notNull(),
+    dailyCreditsUsed: integer('daily_credits_used').default(0).notNull(),
+    dailyCreditsDate: varchar('daily_credits_date', { length: 10 }),
+    lastEventAt: timestamp('last_event_at', { withTimezone: true }),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index('idx_billing_subscription_provider').on(table.providerSubscriptionId)]
+);
+
+export const billingEvents = pgTable('billing_events', {
+  id: varchar('id', { length: 120 }).primaryKey(),
+  type: varchar('type', { length: 80 }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
 export const resumes = pgTable(
   'resumes',
   {

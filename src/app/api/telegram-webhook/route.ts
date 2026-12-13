@@ -3,6 +3,7 @@ import { extractUrls, processJobLink } from '@/lib/ingestion';
 import { db } from '@/db';
 import { users, workspaces } from '@/db/schema';
 import { eq, or } from 'drizzle-orm';
+import { billingEnabled } from '@/lib/billing';
 
 async function sendTelegramMessage(chatId: string, text: string) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -170,16 +171,39 @@ export async function POST(request: Request) {
       if (matched) resolvedUser = matched;
     }
 
+    if (podWorkspaceId && message.from?.id) {
+      const [sender] = await db
+        .select({ id: users.id, role: users.role, email: users.email })
+        .from(users)
+        .where(eq(users.telegramChatId, String(message.from.id)))
+        .limit(1);
+      if (sender) resolvedUser = sender;
+    }
+
     const isDirectPrivateUser =
       resolvedUser && resolvedUser.role !== 'admin' && message.chat?.type === 'private';
 
     for (const url of urls) {
       try {
         if (podWorkspaceId) {
-          await processJobLink(url, 'telegram', undefined, 'public', podWorkspaceId, senderName);
+          if (billingEnabled() && !resolvedUser) continue;
+          await processJobLink(
+            url,
+            'telegram',
+            resolvedUser?.id,
+            'public',
+            podWorkspaceId,
+            senderName
+          );
         } else if (isDirectPrivateUser && resolvedUser) {
           await processJobLink(url, 'telegram', resolvedUser.id, 'personal');
         } else {
+          if (
+            billingEnabled() &&
+            resolvedUser?.role !== 'admin' &&
+            resolvedUser?.role !== 'superadmin'
+          )
+            continue;
           const targetAdminId = resolvedUser?.role === 'admin' ? resolvedUser.id : adminUser?.id;
           await processJobLink(url, 'admin', targetAdminId, 'public');
           if (targetAdminId) {

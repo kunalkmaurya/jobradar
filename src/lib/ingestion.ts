@@ -2,7 +2,8 @@ import { db } from '@/db';
 import { jobs, publicJobs } from '@/db/schema';
 import { eq, and, isNull } from 'drizzle-orm';
 import { scrapeJobPage } from './scraper';
-import { extractJobDetails } from './ai';
+import { extractWithCredit } from './extractWithCredit';
+import { recordTelemetry } from './telemetry';
 
 /**
  * Extracts all URLs from a text string
@@ -25,6 +26,7 @@ export async function processJobLink(
   workspaceId?: string,
   submittedByName?: string
 ) {
+  const startedAt = Date.now();
   try {
     const url = rawUrl.trim();
     if (!url.startsWith('http://') && !url.startsWith('https://')) {
@@ -52,7 +54,13 @@ export async function processJobLink(
 
       console.log(`[Ingestion] Scraping content for public job ${url}...`);
       const scraped = await scrapeJobPage(url);
-      const extracted = await extractJobDetails(scraped.text, url, scraped.isFallback);
+      const extracted = await extractWithCredit(
+        scraped.text,
+        url,
+        Boolean(scraped.isFallback),
+        userId,
+        source === 'admin'
+      );
 
       const inserted = await db
         .insert(publicJobs)
@@ -68,6 +76,15 @@ export async function processJobLink(
           submittedByName: submittedByName || null,
         })
         .returning();
+
+      await recordTelemetry({
+        name: 'ingestion_completed',
+        actorUserId: userId,
+        workspaceId,
+        outcome: 'success',
+        source,
+        properties: { target, durationMs: Date.now() - startedAt },
+      });
 
       return { success: true, job: inserted[0] };
     }
@@ -88,7 +105,13 @@ export async function processJobLink(
 
     console.log(`[Ingestion] Scraping content for ${url}...`);
     const scraped = await scrapeJobPage(url);
-    const extracted = await extractJobDetails(scraped.text, url, scraped.isFallback);
+    const extracted = await extractWithCredit(
+      scraped.text,
+      url,
+      Boolean(scraped.isFallback),
+      userId,
+      source === 'admin'
+    );
 
     const inserted = await db
       .insert(jobs)
@@ -105,9 +128,25 @@ export async function processJobLink(
       })
       .returning();
 
+    await recordTelemetry({
+      name: 'ingestion_completed',
+      actorUserId: userId,
+      outcome: 'success',
+      source,
+      properties: { target, durationMs: Date.now() - startedAt },
+    });
+
     console.log(`[Ingestion] Successfully saved to personal board with ID: ${inserted[0]?.id}`);
     return { success: true, job: inserted[0] };
   } catch (error) {
+    await recordTelemetry({
+      name: 'ingestion_failed',
+      actorUserId: userId,
+      workspaceId,
+      outcome: 'failure',
+      source,
+      properties: { target, durationMs: Date.now() - startedAt },
+    });
     console.error(`[Ingestion Error for ${rawUrl}]:`, error);
     throw error;
   }
