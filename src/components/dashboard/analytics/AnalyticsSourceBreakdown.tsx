@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Send, Bookmark, MousePointerClick, Radio } from 'lucide-react';
+import { Send, MousePointerClick, Radio } from 'lucide-react';
 import { Job } from '@/types';
 
 interface SourceBreakdownProps {
@@ -12,8 +12,7 @@ export function AnalyticsSourceBreakdown({ jobs }: SourceBreakdownProps) {
   const total = jobs.length || 1;
 
   const telegramJobs = jobs.filter((j) => j.source === 'telegram');
-  const bookmarkJobs = jobs.filter((j) => j.source === 'bookmarklet');
-  const manualJobs = jobs.filter((j) => j.source === 'manual');
+  const manualJobs = jobs.filter((j) => j.source === 'manual' || j.source === 'bookmarklet');
 
   const sources = [
     {
@@ -27,17 +26,7 @@ export function AnalyticsSourceBreakdown({ jobs }: SourceBreakdownProps) {
       barColor: 'bg-blue-400',
     },
     {
-      label: 'Bookmarklet',
-      count: bookmarkJobs.length,
-      pct: Math.round((bookmarkJobs.length / total) * 100),
-      interviews: bookmarkJobs.filter((j) => j.status === 'Interviewing' || j.status === 'Offer')
-        .length,
-      icon: Bookmark,
-      color: 'text-amber-400',
-      barColor: 'bg-amber-400',
-    },
-    {
-      label: 'Manual Links',
+      label: 'Added Links',
       count: manualJobs.length,
       pct: Math.round((manualJobs.length / total) * 100),
       interviews: manualJobs.filter((j) => j.status === 'Interviewing' || j.status === 'Offer')

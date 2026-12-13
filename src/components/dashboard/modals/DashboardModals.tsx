@@ -4,7 +4,6 @@ import React from 'react';
 import { Job, JobStatus, UpdateReferralData } from '@/types';
 import { NotesDrawer } from '../NotesDrawer';
 import { AddJobModal } from '../AddJobModal';
-import { BookmarkletModal } from '../BookmarkletModal';
 import { DeleteJobModal } from './DeleteJobModal';
 import { PodInviteModal, PodData } from '../pod';
 
@@ -24,8 +23,6 @@ interface DashboardModalsProps {
   onCloseAdd: () => void;
   onJobAdded: (job: Job) => void;
   onRefreshJobs: () => Promise<void>;
-  isBookmarkletOpen: boolean;
-  onCloseBookmarklet: () => void;
   isPodOpen?: boolean;
   onClosePod?: () => void;
   podData?: PodData | null;
@@ -57,8 +54,6 @@ export function DashboardModals({
   onCloseAdd,
   onJobAdded,
   onRefreshJobs,
-  isBookmarkletOpen,
-  onCloseBookmarklet,
   isPodOpen = false,
   onClosePod = () => {},
   podData = null,
@@ -93,8 +88,6 @@ export function DashboardModals({
         onJobAdded={onJobAdded}
         onRefreshJobs={onRefreshJobs}
       />
-
-      <BookmarkletModal isOpen={isBookmarkletOpen} onClose={onCloseBookmarklet} />
 
       <DeleteJobModal
         job={jobToDelete ?? null}

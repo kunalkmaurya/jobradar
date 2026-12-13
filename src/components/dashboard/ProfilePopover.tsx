@@ -2,8 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { LogOut, Shield, User, ChevronRight, Download } from 'lucide-react';
-import { usePwaInstall, InstallIOSModal } from '@/components/pwa';
+import { LogOut, Shield, User, ChevronRight } from 'lucide-react';
 
 interface ProfilePopoverProps {
   currentUser: { email?: string; name?: string; role?: string } | null;
@@ -13,7 +12,6 @@ interface ProfilePopoverProps {
 export function ProfilePopover({ currentUser, onOpenProfile }: ProfilePopoverProps) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
-  const { isStandalone, triggerInstall, showIOSGuide, setShowIOSGuide } = usePwaInstall();
 
   const handleLogout = async () => {
     try {
@@ -92,25 +90,6 @@ export function ProfilePopover({ currentUser, onOpenProfile }: ProfilePopoverPro
               </div>
             )}
 
-            {!isStandalone && (
-              <div className="pt-2 border-t border-(--border-subtle)">
-                <button
-                  id="install-pwa-button"
-                  onClick={() => {
-                    triggerInstall();
-                    setIsOpen(false);
-                  }}
-                  className="w-full flex items-center justify-between px-2.5 py-1.5 text-xs font-semibold text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--bg-surface-hover) border border-transparent transition-all text-left cursor-pointer"
-                >
-                  <div className="flex items-center gap-2">
-                    <Download className="w-3.5 h-3.5 text-(--accent-primary)" />
-                    <span>Install Job Radar App</span>
-                  </div>
-                  <ChevronRight className="w-3.5 h-3.5 text-(--text-muted)" />
-                </button>
-              </div>
-            )}
-
             <div className="pt-2 border-t border-(--border-subtle)">
               <button
                 id="logout-button"
@@ -124,8 +103,6 @@ export function ProfilePopover({ currentUser, onOpenProfile }: ProfilePopoverPro
           </div>
         </>
       )}
-
-      <InstallIOSModal isOpen={showIOSGuide} onClose={() => setShowIOSGuide(false)} />
     </div>
   );
 }

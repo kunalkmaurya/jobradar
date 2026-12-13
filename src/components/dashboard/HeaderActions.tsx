@@ -1,34 +1,53 @@
 'use client';
 
 import React from 'react';
-import { Sun, Moon, Bookmark, Download, Plus } from 'lucide-react';
+import { Sun, Moon, Download, Plus, ExternalLink } from 'lucide-react';
+import { CreditHeaderLink } from './billing/CreditHeaderLink';
 
 export interface HeaderActionsProps {
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
-  onOpenBookmarklet: () => void;
   onExportCSV: () => void;
   onOpenAddJob: () => void;
+  isSuperAdmin: boolean;
+  isAdmin: boolean;
 }
 
 export function HeaderActions({
   theme,
   onToggleTheme,
-  onOpenBookmarklet,
   onExportCSV,
   onOpenAddJob,
+  isSuperAdmin,
+  isAdmin,
 }: HeaderActionsProps) {
   return (
     <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <button
-        onClick={onOpenBookmarklet}
-        title="1-Click Browser Bookmarklet"
-        className="hidden lg:inline-flex items-center gap-1.5 h-8 px-2.5 border border-(--border-subtle) bg-(--bg-surface) hover:bg-(--bg-surface-hover) hover:border-(--border-strong) text-xs font-medium text-(--text-secondary) hover:text-(--text-primary) transition-colors cursor-pointer rounded-sm shrink-0"
-      >
-        <Bookmark className="w-3.5 h-3.5" />
-        <span>Bookmark</span>
-      </button>
-
+      <CreditHeaderLink />
+      {isAdmin && (
+        <a
+          href="/admin"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Launch admin dashboard in a new tab"
+          className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-(--border-subtle) bg-(--bg-surface) px-2.5 text-xs font-medium text-(--text-secondary) hover:bg-(--bg-surface-hover) hover:text-(--text-primary)"
+        >
+          <span className="hidden sm:inline">Admin</span>
+          <ExternalLink className="h-3.5 w-3.5" />
+        </a>
+      )}
+      {isSuperAdmin && (
+        <a
+          href="/superadmin"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Launch superadmin dashboard in a new tab"
+          className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-(--border-subtle) bg-(--bg-surface) px-2.5 text-xs font-medium text-(--text-secondary) transition-colors hover:border-(--border-strong) hover:bg-(--bg-surface-hover) hover:text-(--text-primary)"
+        >
+          <span className="hidden sm:inline">Superadmin</span>
+          <ExternalLink className="h-3.5 w-3.5" />
+        </a>
+      )}
       <button
         onClick={onExportCSV}
         title="Export CSV"

@@ -15,9 +15,10 @@ interface DashboardHeaderProps extends HeaderActionsProps {
 export function DashboardHeader({
   theme,
   onToggleTheme,
-  onOpenBookmarklet,
   onExportCSV,
   onOpenAddJob,
+  isSuperAdmin,
+  isAdmin,
   onOpenMobileMenu,
   activeTab = 'dashboard',
   jobCount,
@@ -69,9 +70,10 @@ export function DashboardHeader({
       <HeaderActions
         theme={theme}
         onToggleTheme={onToggleTheme}
-        onOpenBookmarklet={onOpenBookmarklet}
         onExportCSV={onExportCSV}
         onOpenAddJob={onOpenAddJob}
+        isSuperAdmin={isSuperAdmin}
+        isAdmin={isAdmin}
       />
     </header>
   );

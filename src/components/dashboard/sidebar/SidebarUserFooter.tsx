@@ -2,8 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { LogOut, User, ChevronRight, ChevronsUpDown, Download } from 'lucide-react';
-import { usePwaInstall, InstallIOSModal } from '@/components/pwa';
+import { LogOut, User, ChevronRight, ChevronsUpDown } from 'lucide-react';
 
 interface SidebarUserFooterProps {
   currentUser: { email?: string; name?: string; role?: string } | null;
@@ -20,7 +19,6 @@ export function SidebarUserFooter({
 }: SidebarUserFooterProps) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
-  const { isStandalone, triggerInstall, showIOSGuide, setShowIOSGuide } = usePwaInstall();
 
   const initial = currentUser?.email ? currentUser.email.charAt(0).toUpperCase() : 'U';
   const displayName = currentUser?.name || currentUser?.email?.split('@')[0] || 'User';
@@ -81,24 +79,6 @@ export function SidebarUserFooter({
                   <ChevronRight className="w-3.5 h-3.5 text-(--text-muted) group-hover:text-(--text-secondary)" />
                 </button>
               )}
-
-              {!isStandalone && (
-                <button
-                  onClick={() => {
-                    triggerInstall();
-                    setIsOpen(false);
-                  }}
-                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-sm text-xs font-medium text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--bg-surface-hover) transition-colors cursor-pointer group"
-                >
-                  <div className="flex items-center gap-2">
-                    <Download className="w-4 h-4 text-(--text-muted) group-hover:text-(--accent-primary) transition-colors" />
-                    <span>Install App</span>
-                  </div>
-                  <span className="text-[9px] px-1 py-0.5 bg-(--bg-app) text-(--text-muted) border border-(--border-subtle) rounded-sm">
-                    PWA
-                  </span>
-                </button>
-              )}
             </div>
 
             <div className="my-1 h-px bg-(--border-subtle)" />
@@ -137,8 +117,6 @@ export function SidebarUserFooter({
           </>
         )}
       </button>
-
-      <InstallIOSModal isOpen={showIOSGuide} onClose={() => setShowIOSGuide(false)} />
     </div>
   );
 }

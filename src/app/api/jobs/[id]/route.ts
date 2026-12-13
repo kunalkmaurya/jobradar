@@ -2,12 +2,18 @@ import { NextResponse } from 'next/server';
 import { db } from '@/db';
 import { jobs } from '@/db/schema';
 import { eq, and, or, isNull } from 'drizzle-orm';
-import { getSessionFromCookies, isAdminEmail } from '@/lib/auth';
+import { getSessionFromCookies } from '@/lib/auth';
+import { recordTelemetry } from '@/lib/telemetry';
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await getSessionFromCookies();
-    const isUserAdmin = !session || session.role === 'admin' || isAdminEmail(session?.email || '');
+    if (!session)
+      return NextResponse.json(
+        { success: false, error: 'Authentication required' },
+        { status: 401 }
+      );
+    const isUserAdmin = session.role === 'admin' || session.role === 'superadmin';
 
     const { id } = await params;
     const body = await request.json();
@@ -54,6 +60,23 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       );
     }
 
+    if (body.status !== undefined) {
+      await recordTelemetry({
+        name: 'job_status_changed',
+        actorUserId: session?.sub,
+        outcome: 'success',
+        source: 'dashboard',
+        properties: { status: updated[0].status },
+      });
+    }
+    if (body.followUpDate !== undefined && body.followUpDate) {
+      await recordTelemetry({
+        name: 'followup_set',
+        actorUserId: session?.sub,
+        outcome: 'success',
+        source: 'dashboard',
+      });
+    }
     return NextResponse.json({ success: true, data: updated[0] });
   } catch (error) {
     console.error('[API /api/jobs/[id] PATCH Error]:', error);
@@ -67,7 +90,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await getSessionFromCookies();
-    const isUserAdmin = !session || session.role === 'admin' || isAdminEmail(session?.email || '');
+    if (!session)
+      return NextResponse.json(
+        { success: false, error: 'Authentication required' },
+        { status: 401 }
+      );
+    const isUserAdmin = session.role === 'admin' || session.role === 'superadmin';
 
     const { id } = await params;
     const userScope = isUserAdmin

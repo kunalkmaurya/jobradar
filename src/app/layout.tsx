@@ -3,7 +3,6 @@ import { Inter } from 'next/font/google';
 import './globals.css';
 import { RouteVisitTracker } from '@/components/telemetry/RouteVisitTracker';
 import { Suspense } from 'react';
-import { InstallPromptBanner } from '@/components/pwa';
 
 const inter = Inter({
   variable: '--font-inter',
@@ -90,7 +89,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <RouteVisitTracker />
         </Suspense>
         {children}
-        <InstallPromptBanner />
       </body>
     </html>
   );

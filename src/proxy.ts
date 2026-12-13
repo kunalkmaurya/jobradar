@@ -38,8 +38,8 @@ export async function proxy(request: NextRequest) {
     pathname === '/api/public/opportunities' ||
     PUBLIC_PATHS.some((path) => pathname === path || (path !== '/' && pathname.startsWith(path)))
   ) {
-    // If user is already authenticated and visits /login, redirect to /dashboard
-    if (pathname === '/login') {
+    // Keep authenticated users inside their workspace when they visit public entry routes.
+    if (pathname === '/' || pathname === '/login') {
       const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
       if (token) {
         const session = await verifySessionToken(token);

@@ -23,6 +23,7 @@ export function useDashboardJobs() {
   const [searchQuery, setSearchQuery] = useState('');
   const [staleOnlyFilter, setStaleOnlyFilter] = useState(false);
   const [statusFilter, setStatusFilter] = useState<JobStatus | 'all'>('Saved');
+  const [isExportConfirmOpen, setIsExportConfirmOpen] = useState(false);
   const [nowTime, setNowTime] = useState<number>(1729792800000);
   const [currentUser, setCurrentUser] = useState<{
     email?: string;
@@ -199,7 +200,13 @@ export function useDashboardJobs() {
     handleStatusChange,
     handleToggleImportant,
     handleDeleteJob,
-    handleExportCSV: () => exportJobsToCSV(timelineScopedJobs),
+    handleExportCSV: () => setIsExportConfirmOpen(true),
+    isExportConfirmOpen,
+    cancelExportCSV: () => setIsExportConfirmOpen(false),
+    confirmExportCSV: () => {
+      setIsExportConfirmOpen(false);
+      exportJobsToCSV(timelineScopedJobs);
+    },
     fetchJobs,
   };
 }

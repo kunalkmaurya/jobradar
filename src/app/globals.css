@@ -271,6 +271,12 @@ html:has(.landing-page) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .shimmer-block {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
   .landing-page *,
   .landing-page *::before,
   .landing-page *::after {
