@@ -19,12 +19,12 @@ export const DIGEST_OPTIONS: DigestOption[] = [
   {
     id: 'weekly',
     label: 'Weekly Digest',
-    desc: 'Receive fresh curated job opportunities delivered to your inbox every Monday.',
+    desc: 'Get up to eight jobs you updated in the previous week, every Monday when there is activity.',
   },
   {
     id: 'monthly',
     label: 'Monthly Roundup',
-    desc: 'Receive a high-signal monthly summary of top roles and pipeline market trends.',
+    desc: 'Get up to eight jobs you updated in the previous month, on the first day when there is activity.',
   },
 ];
 

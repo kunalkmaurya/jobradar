@@ -193,6 +193,27 @@ export const pendingRegistrations = pgTable('pending_registrations', {
   sentAt: timestamp('sent_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const digestDeliveries = pgTable(
+  'digest_deliveries',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    frequency: varchar('frequency', { length: 10 }).notNull(),
+    periodKey: varchar('period_key', { length: 20 }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    sentAt: timestamp('sent_at', { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex('idx_digest_deliveries_user_period').on(
+      table.userId,
+      table.frequency,
+      table.periodKey
+    ),
+  ]
+);
+
 export const telemetryEvents = pgTable(
   'telemetry_events',
   {

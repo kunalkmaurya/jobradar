@@ -12,6 +12,8 @@ const PUBLIC_PATHS = [
   '/reset-password',
   '/api/auth',
   '/api/telegram-webhook',
+  '/api/jobs/digest/weekly',
+  '/api/jobs/digest/monthly',
   '/logo.png',
   '/icon.svg',
 ];
