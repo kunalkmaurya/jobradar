@@ -33,19 +33,31 @@ export function ProfileView({
   onOpenInviteModal,
 }: ProfileViewProps) {
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6 pb-8">
+      <header>
+        <p className="text-xs font-medium tracking-widest uppercase text-(--accent-primary)">
+          Your workspace
+        </p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-(--text-primary)">
+          Profile & preferences
+        </h1>
+        <p className="mt-2 text-sm text-(--text-secondary)">
+          Manage your account, career goals, and how you stay connected.
+        </p>
+      </header>
       <ProfileHeroCard currentUser={currentUser} totalJobs={totalJobs} />
 
-      <ProfilePodCard onOpenInviteModal={onOpenInviteModal} />
+      <ProfileStatsCard metrics={metrics} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <ProfilePreferencesCard />
         <ProfileEmailDigestCard userEmail={currentUser?.email} />
       </div>
 
-      <ProfileStatsCard metrics={metrics} />
-
-      <ProfileSecurityCard currentUser={currentUser} onExportCSV={onExportCSV} />
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <ProfilePodCard onOpenInviteModal={onOpenInviteModal} />
+        <ProfileSecurityCard currentUser={currentUser} onExportCSV={onExportCSV} />
+      </div>
     </div>
   );
 }

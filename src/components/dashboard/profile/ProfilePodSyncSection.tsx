@@ -24,24 +24,24 @@ export function ProfilePodSyncSection({
   handleTestPing,
 }: ProfilePodSyncSectionProps) {
   return (
-    <div className="p-3.5 border border-(--border-subtle) bg-(--bg-app)/60 rounded-sm space-y-2.5">
-      <div className="flex items-center justify-between">
+    <div className="p-3.5 border border-(--border-subtle) bg-(--bg-app)/60 rounded-lg space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <MessageSquare className="w-4 h-4 text-sky-400" />
-          <span className="text-xs font-semibold text-(--text-primary)">Telegram Sync Status</span>
+          <span className="text-xs font-semibold text-(--text-primary)">Telegram group</span>
         </div>
         <span
-          className={`text-[10px] font-medium px-2 py-0.5 rounded-sm border ${
+          className={`text-[10px] font-medium px-2 py-0.5 rounded-lg border ${
             pod?.isTelegramConnected
-              ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-              : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+              : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30'
           }`}
         >
-          {pod?.isTelegramConnected ? 'Connected' : 'Not Connected'}
+          {pod?.isTelegramConnected ? 'Linked' : 'Not linked'}
         </span>
       </div>
 
-      <div className="flex items-center justify-between text-xs text-(--text-muted)">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-(--text-muted)">
         <span>Chat ID: {pod?.telegramChatId || 'None'}</span>
         <div className="flex items-center gap-2">
           {pod?.isTelegramConnected && (
@@ -50,7 +50,7 @@ export function ProfilePodSyncSection({
               className="text-(--accent-blue-bright) hover:underline text-xs flex items-center gap-1 cursor-pointer"
             >
               <Send className="w-3 h-3" />
-              <span>Test</span>
+              <span>Send test</span>
             </button>
           )}
           <button
@@ -68,14 +68,15 @@ export function ProfilePodSyncSection({
           <div className="flex items-center gap-1.5">
             <input
               type="text"
+              aria-label="Telegram group ID or username"
               placeholder="-100... or @channelname"
               value={chatIdInput}
               onChange={(e) => setChatIdInput(e.target.value)}
-              className="flex-1 h-8 px-2.5 text-xs bg-(--bg-surface) border border-(--border-subtle) text-(--text-primary) font-mono rounded-sm focus:outline-none focus:border-(--border-focus) focus:ring-2 focus:ring-(--accent-primary)/20 transition-all"
+              className="min-w-0 flex-1 h-10 px-2.5 text-xs bg-(--bg-surface) border border-(--border-subtle) text-(--text-primary) font-mono rounded-lg focus:outline-none focus:border-(--border-focus) focus:ring-2 focus:ring-(--accent-primary)/20 transition-all"
             />
             <button
               onClick={handleSaveChatId}
-              className="h-8 px-3 bg-(--accent-primary) hover:bg-(--accent-primary-hover) text-(--accent-primary-text) text-xs font-semibold rounded-sm cursor-pointer transition-colors"
+              className="h-8 px-3 bg-(--accent-primary) hover:bg-(--accent-primary-hover) text-(--accent-primary-text) text-xs font-semibold rounded-lg cursor-pointer transition-colors"
             >
               Save
             </button>

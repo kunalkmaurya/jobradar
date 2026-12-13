@@ -28,7 +28,7 @@ export function ProfilePodCard({ onOpenInviteModal }: ProfilePodCardProps) {
 
   if (loading) {
     return (
-      <div className="p-5 border border-(--border-subtle) bg-(--bg-surface) rounded-md flex items-center justify-center text-xs text-(--text-muted)">
+      <div className="p-6 border border-(--border-subtle) bg-(--bg-surface) rounded-xl flex items-center justify-center text-xs text-(--text-muted)">
         Loading pod information...
       </div>
     );
@@ -36,25 +36,26 @@ export function ProfilePodCard({ onOpenInviteModal }: ProfilePodCardProps) {
 
   if (!pod) {
     return (
-      <div className="p-5 border border-(--border-subtle) bg-(--bg-surface) rounded-md space-y-2 shadow-xs">
-        <div className="flex items-center gap-2">
+      <div className="p-6 border border-(--border-subtle) bg-(--bg-surface) rounded-xl space-y-2 shadow-xs">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <Users className="w-4 h-4 text-(--accent-primary)" />
-          <h3 className="font-bold text-sm text-(--text-primary)">No Active Job Pod</h3>
+          <h3 className="break-words text-sm font-semibold text-(--text-primary)">Your job pod</h3>
         </div>
         <p className="text-xs text-(--text-muted)">
-          You are currently detached from all peer pods. You can create or join a pod anytime from
-          the Pod Feed.
+          Share opportunities with a small group of peers. Create or join a pod from the Pod Feed.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="p-5 border border-(--border-subtle) bg-(--bg-surface) rounded-md space-y-4 shadow-xs">
-      <div className="flex items-center justify-between border-b border-(--border-subtle) pb-3">
-        <div className="flex items-center gap-2">
+    <div className="p-6 border border-(--border-subtle) bg-(--bg-surface) rounded-xl space-y-4 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-(--border-subtle) pb-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <Users className="w-4 h-4 text-(--accent-primary)" />
-          <h3 className="font-bold text-sm text-(--text-primary)">{pod?.name || 'Job Pod'}</h3>
+          <h3 className="break-words text-sm font-semibold text-(--text-primary)">
+            {pod?.name || 'Job Pod'}
+          </h3>
           <span className="text-[10px] font-semibold px-2 py-0.5 rounded-sm bg-(--accent-primary-bg) text-(--accent-blue-bright) border border-(--accent-border)">
             {pod?.memberCount || 1} / {pod?.memberLimit || 6} Peers
           </span>
@@ -108,16 +109,17 @@ export function ProfilePodCard({ onOpenInviteModal }: ProfilePodCardProps) {
         handleTestPing={handleTestPing}
       />
 
-      <div className="flex items-center justify-between text-xs text-(--text-muted) pt-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-(--text-muted) pt-1">
         <span>
-          Invite Code: <code className="font-mono text-(--text-primary)">{pod?.inviteCode}</code>
+          Invite code:{' '}
+          <code className="break-all font-mono text-(--text-primary)">{pod?.inviteCode}</code>
         </span>
         <button
           onClick={handleCopyInvite}
           className="flex items-center gap-1 text-(--accent-blue-bright) hover:underline cursor-pointer font-medium"
         >
           {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-          <span>{copied ? 'Copied' : 'Copy'}</span>
+          <span>{copied ? 'Copied' : 'Copy invite link'}</span>
         </button>
       </div>
     </div>

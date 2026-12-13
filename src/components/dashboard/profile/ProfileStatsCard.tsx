@@ -17,25 +17,25 @@ interface ProfileStatsCardProps {
 export function ProfileStatsCard({ metrics }: ProfileStatsCardProps) {
   const statItems = [
     {
-      label: 'Total Jobs Tracked',
+      label: 'Jobs tracked',
       value: metrics.totalJobs,
       color: 'var(--accent-primary)',
       icon: BarChart3,
     },
     {
-      label: 'Applications Submitted',
+      label: 'Applications',
       value: metrics.appliedCount,
       color: 'var(--status-applied-text)',
       icon: TrendingUp,
     },
     {
-      label: 'In Active Interview',
+      label: 'Interviewing',
       value: metrics.interviewingCount,
       color: 'var(--status-interview-text)',
       icon: Clock,
     },
     {
-      label: 'Offers Received',
+      label: 'Offers',
       value: metrics.offerCount,
       color: 'var(--status-offer-text)',
       icon: CheckCircle,
@@ -43,20 +43,18 @@ export function ProfileStatsCard({ metrics }: ProfileStatsCardProps) {
   ];
 
   return (
-    <div className="border border-(--border-subtle) bg-(--bg-surface) rounded-md p-5 shadow-xs space-y-4">
-      <div className="flex items-center justify-between border-b border-(--border-subtle) pb-3">
+    <div className="border border-(--border-subtle) bg-(--bg-surface) rounded-xl p-6 shadow-xs space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-(--border-subtle) pb-3">
         <div className="flex items-center gap-2">
           <BarChart3 className="w-4 h-4 text-(--accent-primary)" />
-          <h3 className="text-xs uppercase tracking-wider font-bold text-(--text-primary)">
-            Application Pipeline Telemetry & Velocity
-          </h3>
+          <h3 className="text-sm font-semibold text-(--text-primary)">Your job search</h3>
         </div>
         <span className="text-[11px] text-(--accent-blue-bright) font-semibold">
           {metrics.responseRate}% Response Rate
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {statItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -68,7 +66,9 @@ export function ProfileStatsCard({ metrics }: ProfileStatsCardProps) {
                 <span className="text-[10px] uppercase font-semibold">{item.label}</span>
                 <Icon className="w-3.5 h-3.5" style={{ color: item.color }} />
               </div>
-              <div className="text-xl font-bold text-(--text-primary)">{item.value}</div>
+              <div className="text-2xl font-semibold tabular-nums text-(--text-primary)">
+                {item.value}
+              </div>
             </div>
           );
         })}
@@ -76,7 +76,7 @@ export function ProfileStatsCard({ metrics }: ProfileStatsCardProps) {
 
       <div className="p-3 border border-(--border-subtle) bg-(--bg-app) rounded-sm space-y-2 text-xs">
         <div className="flex items-center justify-between text-[11px] text-(--text-secondary)">
-          <span>Pipeline Conversion (Offers / Applied)</span>
+          <span>Offers relative to applications</span>
           <span className="font-bold text-(--text-primary)">
             {metrics.appliedCount > 0
               ? `${Math.round((metrics.offerCount / metrics.appliedCount) * 100)}%`

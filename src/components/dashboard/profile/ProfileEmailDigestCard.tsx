@@ -15,14 +15,12 @@ export function ProfileEmailDigestCard({ userEmail }: ProfileEmailDigestCardProp
   return (
     <form
       onSubmit={handleSave}
-      className="border border-(--border-subtle) bg-(--bg-surface) rounded-md p-5 shadow-xs space-y-4"
+      className="border border-(--border-subtle) bg-(--bg-surface) rounded-xl p-6 shadow-xs space-y-4"
     >
       <div className="flex items-center justify-between border-b border-(--border-subtle) pb-3">
         <div className="flex items-center gap-2">
           <Mail className="w-4 h-4 text-(--accent-primary)" />
-          <h3 className="text-xs uppercase tracking-wider font-bold text-(--text-primary)">
-            Email Job Digest Preferences
-          </h3>
+          <h3 className="text-sm font-semibold text-(--text-primary)">Email notifications</h3>
         </div>
         {savedNotice && (
           <span className="flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
@@ -32,7 +30,7 @@ export function ProfileEmailDigestCard({ userEmail }: ProfileEmailDigestCardProp
       </div>
 
       <p className="text-xs text-(--text-secondary) leading-relaxed">
-        Choose your delivery cadence for curated opportunities sent to{' '}
+        Choose how often you receive job opportunities at{' '}
         <span className="font-semibold text-(--text-primary)">{userEmail || 'your email'}</span>.
       </p>
 
@@ -48,7 +46,7 @@ export function ProfileEmailDigestCard({ userEmail }: ProfileEmailDigestCardProp
               <label
                 key={opt.id}
                 onClick={() => setFrequency(opt.id)}
-                className={`flex items-start gap-3 p-3 border rounded-sm transition-colors cursor-pointer ${
+                className={`flex items-start gap-3 p-3 border rounded-lg transition-colors cursor-pointer ${
                   isSelected
                     ? 'border-(--accent-primary) bg-(--accent-primary-bg)'
                     : 'border-(--border-subtle) bg-(--bg-app) hover:border-(--border-strong)'
@@ -78,7 +76,7 @@ export function ProfileEmailDigestCard({ userEmail }: ProfileEmailDigestCardProp
         <button
           type="submit"
           disabled={loading || initialLoading}
-          className="h-8 inline-flex items-center gap-1.5 px-4 bg-(--accent-primary) hover:bg-(--accent-primary-hover) text-(--accent-primary-text) text-xs font-semibold rounded-sm shadow-xs transition-colors cursor-pointer disabled:opacity-60"
+          className="h-10 inline-flex items-center gap-1.5 px-4 bg-(--accent-primary) hover:bg-(--accent-primary-hover) text-(--accent-primary-text) text-xs font-semibold rounded-lg shadow-xs transition-colors cursor-pointer disabled:opacity-60"
         >
           {loading ? (
             <>
@@ -88,7 +86,7 @@ export function ProfileEmailDigestCard({ userEmail }: ProfileEmailDigestCardProp
           ) : (
             <>
               <Save className="w-3.5 h-3.5" />
-              <span>Save</span>
+              <span>Save notifications</span>
             </>
           )}
         </button>

@@ -1,7 +1,6 @@
 'use client';
 
-import React from 'react';
-import { ShieldCheck, Mail, Database, Sparkles, Calendar } from 'lucide-react';
+import { Mail, BriefcaseBusiness, UserRound } from 'lucide-react';
 
 interface ProfileHeroCardProps {
   currentUser: { email?: string; name?: string; role?: string } | null;
@@ -9,50 +8,50 @@ interface ProfileHeroCardProps {
 }
 
 export function ProfileHeroCard({ currentUser, totalJobs }: ProfileHeroCardProps) {
-  const initial = currentUser?.email ? currentUser.email.charAt(0).toUpperCase() : 'U';
-  const displayName =
-    currentUser?.name || (currentUser?.email ? currentUser.email.split('@')[0] : 'User');
-  const displayEmail = currentUser?.email || 'user@example.com';
+  const displayName = currentUser?.name || currentUser?.email?.split('@')[0] || 'Your profile';
+  const initials = displayName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase();
 
   return (
-    <div className="border border-(--border-subtle) bg-(--bg-surface) rounded-md p-6 shadow-xs">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-        <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-full bg-(--accent-primary-bg) border-2 border-(--accent-border) text-(--accent-blue-bright) font-bold text-2xl flex items-center justify-center shrink-0">
-            {initial}
+    <section
+      aria-label="Account overview"
+      className="overflow-hidden rounded-xl border border-(--border-subtle) bg-(--bg-surface) shadow-xs"
+    >
+      <div className="h-1 bg-(--accent-primary)" />
+      <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="flex min-w-0 items-center gap-4">
+          <div
+            aria-hidden="true"
+            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-(--accent-border) bg-(--accent-primary-bg) text-xl font-semibold text-(--accent-primary)"
+          >
+            {initials}
           </div>
-          <div className="space-y-1">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h2 className="text-lg font-bold text-(--text-primary) tracking-tight">
-                {displayName}
-              </h2>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[10px] uppercase tracking-wider font-semibold bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 rounded-sm">
-                <ShieldCheck className="w-3 h-3" />
-                {currentUser?.role === 'admin' ? 'Platform Admin' : 'Member'}
-              </span>
-            </div>
-            <p className="flex items-center gap-1.5 text-xs text-(--text-secondary)">
-              <Mail className="w-3.5 h-3.5 text-(--text-muted)" />
-              <span>{displayEmail}</span>
+          <div className="min-w-0">
+            <h2 className="break-words text-xl font-semibold tracking-tight text-(--text-primary)">
+              {displayName}
+            </h2>
+            <p className="mt-1.5 flex items-center gap-2 text-sm text-(--text-secondary)">
+              <Mail aria-hidden="true" className="h-4 w-4 shrink-0" />
+              <span className="break-all">{currentUser?.email || 'Email unavailable'}</span>
             </p>
+            <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-(--bg-app) px-2.5 py-1 text-xs font-medium text-(--text-secondary)">
+              <UserRound aria-hidden="true" className="h-3 w-3" />
+              {currentUser?.role === 'admin' ? 'Administrator' : 'Member'}
+            </span>
           </div>
         </div>
-
-        <div className="flex items-center gap-2 flex-wrap text-xs">
-          <div className="h-8 px-3 border border-(--border-subtle) bg-(--bg-app) text-(--text-secondary) flex items-center gap-1.5 rounded-sm font-medium">
-            <Sparkles className="w-3.5 h-3.5 text-(--accent-primary)" />
-            <span>{totalJobs} Jobs In Radar</span>
-          </div>
-          <div className="h-8 px-3 border border-(--border-subtle) bg-(--bg-app) text-(--text-secondary) flex items-center gap-1.5 rounded-sm font-medium">
-            <Database className="w-3.5 h-3.5 text-blue-500" />
-            <span>Neon DB Active</span>
-          </div>
-          <div className="h-8 px-3 border border-(--border-subtle) bg-(--bg-app) text-(--text-secondary) flex items-center gap-1.5 rounded-sm font-medium">
-            <Calendar className="w-3.5 h-3.5 text-amber-500" />
-            <span>Personal Workspace</span>
+        <div className="flex shrink-0 items-center gap-3 border-t border-(--border-subtle) pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
+          <BriefcaseBusiness aria-hidden="true" className="h-5 w-5 text-(--accent-primary)" />
+          <div>
+            <p className="text-2xl font-semibold tabular-nums text-(--text-primary)">{totalJobs}</p>
+            <p className="text-xs text-(--text-secondary)">Jobs in your workspace</p>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
