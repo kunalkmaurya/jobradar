@@ -1,19 +1,23 @@
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import bcrypt from 'bcryptjs';
+import { eq } from 'drizzle-orm';
+import { db } from '@/db';
+import { users } from '@/db/schema';
 
 const JWT_SECRET = new TextEncoder().encode(
   process.env.JWT_SECRET || 'default_super_secret_job_radar_key_minimum_32_characters'
 );
 
 export const AUTH_COOKIE_NAME = 'auth_token';
+export type UserRole = 'user' | 'admin' | 'superadmin';
 
 export interface UserSession {
   sub: string;
   email: string;
   name: string;
   image?: string;
-  role?: string;
+  role?: UserRole;
 }
 
 export async function hashPassword(password: string): Promise<string> {
@@ -37,8 +41,8 @@ export async function verifySessionToken(token: string): Promise<UserSession | n
   try {
     const { payload } = await jwtVerify(token, JWT_SECRET);
     const email = (payload.email as string) || '';
-    const assignedRole = (payload.role as string) || 'user';
-    const finalRole = isAdminEmail(email) ? 'admin' : assignedRole;
+    const assignedRole = (payload.role as UserRole) || 'user';
+    const finalRole = resolveUserRole(email, assignedRole);
     return {
       sub: payload.sub as string,
       email,
@@ -79,27 +83,48 @@ export async function getSessionFromCookies(): Promise<UserSession | null> {
     const cookieStore = await cookies();
     const token = cookieStore.get(AUTH_COOKIE_NAME)?.value;
     if (!token) return null;
-    return await verifySessionToken(token);
+    const session = await verifySessionToken(token);
+    if (!session || !process.env.DATABASE_URL) return session;
+    const [account] = await db
+      .select({ role: users.role, email: users.email })
+      .from(users)
+      .where(eq(users.id, session.sub))
+      .limit(1);
+    if (!account) return null;
+    return { ...session, role: resolveUserRole(account.email, account.role) };
   } catch {
     return null;
   }
 }
 
+function getConfiguredEmails(...keys: string[]): string[] {
+  return keys
+    .flatMap((key) => process.env[key]?.split(',') || [])
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export function isSuperAdminEmail(email: string): boolean {
+  if (!email) return false;
+  return getConfiguredEmails('SUPERADMIN_EMAIL', 'SUPERADMIN_EMAILS').includes(
+    email.trim().toLowerCase()
+  );
+}
+
 export function isAdminEmail(email: string): boolean {
   if (!email) return false;
   const clean = email.trim().toLowerCase();
+  if (isSuperAdminEmail(clean)) return true;
   if (clean === 'kunalkrraj@gmail.com') return true;
-  const adminEmails = process.env.ADMIN_EMAIL || process.env.ADMIN_EMAILS;
-  if (adminEmails) {
-    const list = adminEmails.split(',').map((e) => e.trim().toLowerCase());
-    return list.includes(clean);
-  }
-  const allowed = process.env.ALLOWED_EMAIL || process.env.ALLOWED_EMAILS;
-  if (allowed) {
-    const first = allowed.split(',')[0]?.trim().toLowerCase();
-    return first === clean;
-  }
-  return false;
+  return getConfiguredEmails('ADMIN_EMAIL', 'ADMIN_EMAILS').includes(clean);
+}
+
+export function resolveUserRole(email: string, storedRole?: string): UserRole {
+  if (isSuperAdminEmail(email) || storedRole === 'superadmin') return 'superadmin';
+  if (storedRole === 'admin') return 'admin';
+  if (storedRole === 'user') return 'user';
+  if (isAdminEmail(email)) return 'admin';
+  return 'user';
 }
 
 export function isAllowedEmail(email: string): boolean {

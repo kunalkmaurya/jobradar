@@ -84,6 +84,10 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
+  if (pathname.startsWith('/superadmin') && session.role !== 'superadmin') {
+    return NextResponse.redirect(new URL('/dashboard', request.url));
+  }
+
   return NextResponse.next();
 }
 

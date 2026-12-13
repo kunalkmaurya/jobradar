@@ -1,133 +1,85 @@
 import { NextResponse } from 'next/server';
-import {
-  createSessionToken,
-  comparePassword,
-  verifyCredentials,
-  isAdminEmail,
-  isAllowedEmail,
-  AUTH_COOKIE_NAME,
-} from '@/lib/auth';
+import { eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { users } from '@/db/schema';
-import { eq } from 'drizzle-orm';
+import {
+  AUTH_COOKIE_NAME,
+  comparePassword,
+  createSessionToken,
+  isAllowedEmail,
+  resolveUserRole,
+} from '@/lib/auth';
+import { recordSignIn } from '@/lib/authActivity';
+import { recordTelemetry } from '@/lib/telemetry';
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { email, password } = body;
-
-    if (!email || !password) {
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const password = body.password;
+    if (!email || typeof password !== 'string')
       return NextResponse.json(
-        { success: false, error: 'Email and password are required' },
+        { success: false, error: 'Email and password are required.' },
         { status: 400 }
       );
-    }
-
-    const trimmedEmail = email.trim().toLowerCase();
-
-    if (!isAllowedEmail(trimmedEmail)) {
+    if (!isAllowedEmail(email))
       return NextResponse.json(
-        { success: false, error: 'This email is not authorized on this private workspace.' },
+        { success: false, error: 'This email is not authorized.' },
         { status: 403 }
+      );
+    if (!process.env.DATABASE_URL)
+      return NextResponse.json(
+        { success: false, error: 'Sign-in is temporarily unavailable.' },
+        { status: 503 }
+      );
+
+    const [user] = await db
+      .select({
+        id: users.id,
+        name: users.name,
+        role: users.role,
+        passwordHash: users.passwordHash,
+      })
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+    if (!user?.passwordHash || !(await comparePassword(password, user.passwordHash))) {
+      return NextResponse.json(
+        { success: false, error: 'Incorrect email or password.' },
+        { status: 401 }
       );
     }
 
-    let userId = 'personal-owner-id';
-    let userRole = isAdminEmail(trimmedEmail) ? 'admin' : 'user';
-    let userName = trimmedEmail.split('@')[0];
-
-    try {
-      if (process.env.DATABASE_URL) {
-        const existingUsers = await db
-          .select()
-          .from(users)
-          .where(eq(users.email, trimmedEmail))
-          .limit(1);
-
-        if (existingUsers.length > 0) {
-          const user = existingUsers[0];
-          userId = user.id;
-          userName = user.name || userName;
-          userRole = isAdminEmail(trimmedEmail) ? 'admin' : user.role;
-
-          if (user.passwordHash) {
-            const matches = await comparePassword(password, user.passwordHash);
-            if (!matches) {
-              return NextResponse.json(
-                { success: false, error: 'Incorrect password. Please try again.' },
-                { status: 401 }
-              );
-            }
-          } else {
-            const fallbackCheck = verifyCredentials(trimmedEmail, password);
-            if (!fallbackCheck.valid) {
-              return NextResponse.json(
-                { success: false, error: fallbackCheck.reason },
-                { status: 401 }
-              );
-            }
-          }
-        } else {
-          const fallbackCheck = verifyCredentials(trimmedEmail, password);
-          if (!fallbackCheck.valid) {
-            return NextResponse.json(
-              { success: false, error: fallbackCheck.reason },
-              { status: 401 }
-            );
-          }
-
-          const newRecords = await db
-            .insert(users)
-            .values({
-              email: trimmedEmail,
-              name: userName,
-              role: userRole,
-            })
-            .returning({ id: users.id });
-
-          if (newRecords.length > 0) {
-            userId = newRecords[0].id;
-          }
-        }
-      } else {
-        const fallbackCheck = verifyCredentials(trimmedEmail, password);
-        if (!fallbackCheck.valid) {
-          return NextResponse.json(
-            { success: false, error: fallbackCheck.reason },
-            { status: 401 }
-          );
-        }
-      }
-    } catch (dbErr) {
-      console.warn('Database user lookup skipped:', dbErr);
-    }
-
-    const sessionToken = await createSessionToken({
-      sub: userId,
-      email: trimmedEmail,
-      name: userName,
-      role: userRole,
+    const token = await createSessionToken({
+      sub: user.id,
+      email,
+      name: user.name || email.split('@')[0],
+      role: resolveUserRole(email, user.role),
     });
-
-    const response = NextResponse.json({
-      success: true,
-      redirect: '/dashboard',
+    await recordSignIn(request, { userId: user.id, email, method: 'password' });
+    await recordTelemetry({
+      name: 'login_succeeded',
+      actorUserId: user.id,
+      outcome: 'success',
+      source: 'password',
+      properties: { method: 'password' },
     });
-
+    const response = NextResponse.json({ success: true, redirect: '/dashboard' });
     response.cookies.set({
       name: AUTH_COOKIE_NAME,
-      value: sessionToken,
+      value: token,
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       path: '/',
       maxAge: 60 * 60 * 24 * 30,
     });
-
     return response;
-  } catch (err: unknown) {
-    console.error('Login error:', err);
-    const errorMessage = err instanceof Error ? err.message : 'Internal authentication error';
-    return NextResponse.json({ success: false, error: errorMessage }, { status: 500 });
+  } catch (error) {
+    console.error('Login error:', error);
+    return NextResponse.json(
+      { success: false, error: 'Sign-in failed. Please try again.' },
+      { status: 500 }
+    );
   }
 }

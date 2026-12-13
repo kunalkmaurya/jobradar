@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
-import { createSessionToken, isAllowedEmail, isAdminEmail, AUTH_COOKIE_NAME } from '@/lib/auth';
+import { createSessionToken, isAllowedEmail, resolveUserRole, AUTH_COOKIE_NAME } from '@/lib/auth';
 import { db } from '@/db';
 import { users } from '@/db/schema';
 import { eq } from 'drizzle-orm';
+import { recordSignIn } from '@/lib/authActivity';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -62,15 +63,17 @@ export async function GET(request: Request) {
     }
 
     let userId = googleUser.sub;
+    let storedRole = 'user';
     try {
       if (process.env.DATABASE_URL) {
         const existingUsers = await db
-          .select()
+          .select({ id: users.id, role: users.role })
           .from(users)
           .where(eq(users.email, googleUser.email))
           .limit(1);
         if (existingUsers.length > 0) {
           userId = existingUsers[0].id;
+          storedRole = existingUsers[0].role;
           await db
             .update(users)
             .set({
@@ -97,7 +100,7 @@ export async function GET(request: Request) {
       console.warn('Could not upsert user to database:', dbErr);
     }
 
-    const role = isAdminEmail(googleUser.email) ? 'admin' : 'user';
+    const role = resolveUserRole(googleUser.email, storedRole);
     const sessionToken = await createSessionToken({
       sub: userId,
       email: googleUser.email,
@@ -105,6 +108,7 @@ export async function GET(request: Request) {
       image: googleUser.picture,
       role,
     });
+    await recordSignIn(request, { userId, email: googleUser.email, method: 'google' });
 
     const response = NextResponse.redirect(`${appUrl}/dashboard`);
     response.cookies.set({

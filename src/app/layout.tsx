@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
+import { RouteVisitTracker } from '@/components/telemetry/RouteVisitTracker';
+import { Suspense } from 'react';
 import { InstallPromptBanner } from '@/components/pwa';
 
 const inter = Inter({
@@ -84,6 +86,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
+        <Suspense fallback={null}>
+          <RouteVisitTracker />
+        </Suspense>
         {children}
         <InstallPromptBanner />
       </body>

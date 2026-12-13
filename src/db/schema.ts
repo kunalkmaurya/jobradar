@@ -9,6 +9,7 @@ import {
   integer,
   uniqueIndex,
   index,
+  jsonb,
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 
@@ -140,6 +141,51 @@ export const jobs = pgTable(
   ]
 );
 
+export const authEvents = pgTable(
+  'auth_events',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+    email: varchar('email', { length: 255 }).notNull(),
+    method: varchar('method', { length: 32 }).notNull(),
+    ipAddress: varchar('ip_address', { length: 64 }),
+    countryCode: varchar('country_code', { length: 2 }),
+    userAgent: text('user_agent'),
+    device: varchar('device', { length: 255 }),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('idx_auth_events_created_at').on(table.createdAt),
+    index('idx_auth_events_user_id').on(table.userId),
+    index('idx_auth_events_method').on(table.method),
+    index('idx_auth_events_country_code').on(table.countryCode),
+  ]
+);
+
+export const telemetryEvents = pgTable(
+  'telemetry_events',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    schemaVersion: integer('schema_version').default(1).notNull(),
+    name: varchar('name', { length: 80 }).notNull(),
+    requestId: uuid('request_id'),
+    actorUserId: uuid('actor_user_id').references(() => users.id, { onDelete: 'set null' }),
+    workspaceId: uuid('workspace_id').references(() => workspaces.id, { onDelete: 'set null' }),
+    outcome: varchar('outcome', { length: 20 }).notNull(),
+    source: varchar('source', { length: 40 }).notNull(),
+    properties: jsonb('properties')
+      .$type<Record<string, string | number | boolean>>()
+      .default({})
+      .notNull(),
+    occurredAt: timestamp('occurred_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('idx_telemetry_events_occurred_at').on(table.occurredAt),
+    index('idx_telemetry_events_name').on(table.name),
+    index('idx_telemetry_events_actor').on(table.actorUserId),
+  ]
+);
+
 // Drizzle Relations
 export const usersRelations = relations(users, ({ many }) => ({
   jobs: many(jobs),
@@ -202,3 +248,6 @@ export type Workspace = typeof workspaces.$inferSelect;
 export type NewWorkspace = typeof workspaces.$inferInsert;
 export type WorkspaceMember = typeof workspaceMembers.$inferSelect;
 export type NewWorkspaceMember = typeof workspaceMembers.$inferInsert;
+export type AuthEvent = typeof authEvents.$inferSelect;
+export type NewAuthEvent = typeof authEvents.$inferInsert;
+export type TelemetryEvent = typeof telemetryEvents.$inferSelect;
