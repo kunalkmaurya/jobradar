@@ -70,7 +70,7 @@ export function Navbar({ theme, onToggleTheme, isLoggedIn }: NavbarProps) {
 
           <Link
             href={isLoggedIn ? '/dashboard' : '/login'}
-            className="h-9 inline-flex items-center gap-2 px-4 bg-(--accent-primary) hover:bg-(--accent-primary-hover) text-(--accent-primary-text) font-semibold text-sm rounded-md transition-colors"
+            className="hidden md:inline-flex h-9 items-center gap-2 px-4 bg-(--accent-primary) hover:bg-(--accent-primary-hover) text-(--accent-primary-text) font-semibold text-sm rounded-md transition-colors"
           >
             <span>{isLoggedIn ? 'Open dashboard' : 'Get started'}</span>
           </Link>

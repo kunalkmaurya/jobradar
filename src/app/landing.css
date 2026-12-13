@@ -144,6 +144,11 @@
 .landing-preview-image {
   width: 100%;
 }
+.landing-preview-image img {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
 .landing-preview-caption {
   padding-top: 1rem;
   color: var(--text-muted);
