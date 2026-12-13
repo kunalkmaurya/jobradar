@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { validateNextPath } from '@/lib/nextPath';
 
 export async function GET(request: Request) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
@@ -18,7 +19,8 @@ export async function GET(request: Request) {
     );
   }
 
-  const state = Math.random().toString(36).substring(7);
+  const requested = validateNextPath(new URL(request.url).searchParams.get('next'));
+  const state = JSON.stringify({ nonce: Math.random().toString(36).substring(7), next: requested });
 
   const googleAuthUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
   googleAuthUrl.searchParams.set('client_id', clientId);

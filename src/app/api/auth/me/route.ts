@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { verifySessionToken, AUTH_COOKIE_NAME } from '@/lib/auth';
+import { getSessionFromCookies, AUTH_COOKIE_NAME } from '@/lib/auth';
 import { db } from '@/db';
 import { users } from '@/db/schema';
 import { eq } from 'drizzle-orm';
@@ -17,7 +17,7 @@ export async function GET() {
       );
     }
 
-    const session = await verifySessionToken(token);
+    const session = await getSessionFromCookies();
 
     if (!session) {
       return NextResponse.json(
@@ -68,7 +68,7 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const session = await verifySessionToken(token);
+    const session = await getSessionFromCookies();
     if (!session) {
       return NextResponse.json({ success: false, error: 'Session expired' }, { status: 401 });
     }

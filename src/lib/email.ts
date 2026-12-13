@@ -1,4 +1,5 @@
 import { Resend } from 'resend';
+import { registrationCodeTemplate } from './emailTemplates/account';
 
 export interface SendPasswordResetParams {
   to: string;
@@ -34,6 +35,26 @@ function getResendClient(): { resend: Resend | null; fromAddress: string } {
     return { resend: null, fromAddress };
   }
   return { resend: new Resend(apiKey), fromAddress };
+}
+
+export async function sendRegistrationCodeEmail(to: string, code: string): Promise<boolean> {
+  const { resend, fromAddress } = getResendClient();
+  if (!resend) return false;
+  try {
+    const result = await resend.emails.send({
+      from: fromAddress,
+      to,
+      ...registrationCodeTemplate(code),
+    });
+    if (result.error) {
+      console.error('Registration email delivery failed:', result.error);
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error('Registration email delivery failed:', error);
+    return false;
+  }
 }
 
 export async function sendPasswordResetEmail({

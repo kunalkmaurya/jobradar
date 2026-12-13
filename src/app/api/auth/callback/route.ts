@@ -4,11 +4,19 @@ import { db } from '@/db';
 import { users } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { recordSignIn } from '@/lib/authActivity';
+import { validateNextPath } from '@/lib/nextPath';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const code = searchParams.get('code');
   const error = searchParams.get('error');
+  let nextPath = '/dashboard';
+  try {
+    const state = JSON.parse(searchParams.get('state') || '{}');
+    nextPath = validateNextPath(state.next);
+  } catch {
+    nextPath = '/dashboard';
+  }
 
   const host = request.headers.get('x-forwarded-host') || request.headers.get('host');
   const proto =
@@ -110,7 +118,7 @@ export async function GET(request: Request) {
     });
     await recordSignIn(request, { userId, email: googleUser.email, method: 'google' });
 
-    const response = NextResponse.redirect(`${appUrl}/dashboard`);
+    const response = NextResponse.redirect(new URL(nextPath, appUrl));
     response.cookies.set({
       name: AUTH_COOKIE_NAME,
       value: sessionToken,

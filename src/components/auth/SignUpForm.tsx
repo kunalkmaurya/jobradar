@@ -1,8 +1,10 @@
 'use client';
 
 import React from 'react';
-import { Mail, Lock, User, Eye, EyeOff, Loader2, ArrowRight, AlertCircle } from 'lucide-react';
+import { Mail, User, Loader2, ArrowRight, AlertCircle } from 'lucide-react';
 import { useSignUp } from './useSignUp';
+import { RegistrationCodeForm } from './RegistrationCodeForm';
+import { RegistrationPasswordFields } from './RegistrationPasswordFields';
 
 interface SignUpFormProps {
   onSwitchToSignIn?: () => void;
@@ -22,8 +24,29 @@ export function SignUpForm({ onSwitchToSignIn }: SignUpFormProps) {
     setShowPassword,
     loading,
     error,
+    verificationPending,
+    setVerificationPending,
+    code,
+    setCode,
+    verifyCode,
+    resendCode,
     handleSubmit,
   } = useSignUp();
+
+  if (verificationPending) {
+    return (
+      <RegistrationCodeForm
+        email={email}
+        code={code}
+        onCodeChange={setCode}
+        onVerify={verifyCode}
+        onResend={resendCode}
+        onBack={() => setVerificationPending(false)}
+        loading={loading}
+        error={error}
+      />
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
@@ -67,48 +90,14 @@ export function SignUpForm({ onSwitchToSignIn }: SignUpFormProps) {
         </div>
       </div>
 
-      <div className="space-y-1">
-        <label className="text-[10px] text-(--text-muted) uppercase font-semibold block">
-          Password
-        </label>
-        <div className="relative flex items-center">
-          <Lock className="w-4 h-4 absolute left-3 text-(--text-muted) pointer-events-none" />
-          <input
-            type={showPassword ? 'text' : 'password'}
-            required
-            minLength={6}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Minimum 6 characters"
-            className="w-full h-10 pl-9 pr-9 border border-(--border-subtle) bg-(--bg-app) text-(--text-primary) text-xs rounded-sm placeholder:text-(--text-muted) focus:border-(--border-focus) focus:ring-2 focus:ring-(--accent-primary)/20 focus:outline-none transition-all"
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-2.5 p-1 text-(--text-muted) hover:text-(--text-primary) transition-colors cursor-pointer"
-          >
-            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-          </button>
-        </div>
-      </div>
-
-      <div className="space-y-1">
-        <label className="text-[10px] text-(--text-muted) uppercase font-semibold block">
-          Confirm Password
-        </label>
-        <div className="relative flex items-center">
-          <Lock className="w-4 h-4 absolute left-3 text-(--text-muted) pointer-events-none" />
-          <input
-            type={showPassword ? 'text' : 'password'}
-            required
-            minLength={6}
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            placeholder="Repeat password"
-            className="w-full h-10 pl-9 pr-3 border border-(--border-subtle) bg-(--bg-app) text-(--text-primary) text-xs rounded-sm placeholder:text-(--text-muted) focus:border-(--border-focus) focus:ring-2 focus:ring-(--accent-primary)/20 focus:outline-none transition-all"
-          />
-        </div>
-      </div>
+      <RegistrationPasswordFields
+        password={password}
+        confirmPassword={confirmPassword}
+        showPassword={showPassword}
+        setPassword={setPassword}
+        setConfirmPassword={setConfirmPassword}
+        setShowPassword={setShowPassword}
+      />
 
       <button
         type="submit"

@@ -52,8 +52,7 @@ export async function POST(request: Request) {
       })
       .where(eq(users.id, user.id));
 
-    const origin =
-      request.headers.get('origin') || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    const origin = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
     const resetUrl = `${origin}/reset-password?token=${encodeURIComponent(resetToken)}`;
 
     const emailResult = await sendPasswordResetEmail({

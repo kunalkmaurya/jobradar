@@ -4,8 +4,10 @@ import React from 'react';
 
 export function GoogleOAuthButton() {
   const handleGoogleLogin = () => {
+    const next = new URLSearchParams(window.location.search).get('next');
+    const query = next && next.startsWith('/') ? `?next=${encodeURIComponent(next)}` : '';
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.href = '/api/auth/google';
+    window.location.href = `/api/auth/google${query}`;
   };
 
   return (

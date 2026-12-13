@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Sun, Moon } from 'lucide-react';
 import { AuthCard } from '@/components/auth';
 
@@ -35,7 +36,11 @@ export default function LoginPage() {
       />
 
       <header className="relative z-10 w-full max-w-5xl mx-auto flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 hover:opacity-80 transition-opacity"
+          aria-label="Job Radar home"
+        >
           <div className="w-8 h-8 bg-[var(--ds-background-selected,#E9F2FF)] dark:bg-[var(--ds-background-selected,#1C2B41)] border border-(--border-subtle) flex items-center justify-center p-1 rounded-sm">
             <Image
               src="/logo.png"
@@ -46,7 +51,7 @@ export default function LoginPage() {
             />
           </div>
           <span className="font-bold text-base tracking-wider uppercase">JOB RADAR</span>
-        </div>
+        </Link>
 
         <button
           onClick={toggleTheme}

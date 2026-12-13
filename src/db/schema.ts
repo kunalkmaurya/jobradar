@@ -183,6 +183,16 @@ export const authEvents = pgTable(
   ]
 );
 
+export const pendingRegistrations = pgTable('pending_registrations', {
+  email: varchar('email', { length: 255 }).primaryKey(),
+  name: varchar('name', { length: 255 }).notNull(),
+  passwordHash: text('password_hash').notNull(),
+  codeHash: varchar('code_hash', { length: 64 }).notNull(),
+  attempts: integer('attempts').default(0).notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  sentAt: timestamp('sent_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
 export const telemetryEvents = pgTable(
   'telemetry_events',
   {
@@ -272,5 +282,6 @@ export type WorkspaceMember = typeof workspaceMembers.$inferSelect;
 export type NewWorkspaceMember = typeof workspaceMembers.$inferInsert;
 export type AuthEvent = typeof authEvents.$inferSelect;
 export type NewAuthEvent = typeof authEvents.$inferInsert;
+export type PendingRegistration = typeof pendingRegistrations.$inferSelect;
 export type TelemetryEvent = typeof telemetryEvents.$inferSelect;
 export type Resume = typeof resumes.$inferSelect;

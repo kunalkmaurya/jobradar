@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Mail, Lock, Eye, EyeOff, Loader2, ArrowRight, AlertCircle } from 'lucide-react';
+import { resolveNextPath } from '@/lib/nextPath';
 
 interface EmailPasswordFormProps {
   onForgotPassword?: () => void;
@@ -36,7 +37,7 @@ export function EmailPasswordForm({ onForgotPassword }: EmailPasswordFormProps) 
         return;
       }
 
-      router.push(data.redirect || '/dashboard');
+      router.push(resolveNextPath(window.location.search) || data.redirect || '/dashboard');
     } catch {
       setError('Connection error. Please try again.');
       setLoading(false);

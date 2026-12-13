@@ -1,135 +1,100 @@
 import { NextResponse } from 'next/server';
-import {
-  createSessionToken,
-  hashPassword,
-  isAdminEmail,
-  isAllowedEmail,
-  AUTH_COOKIE_NAME,
-} from '@/lib/auth';
-import { sendWelcomeEmail } from '@/lib/email';
+import { and, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { users } from '@/db/schema';
-import { eq } from 'drizzle-orm';
+import { pendingRegistrations, users } from '@/db/schema';
+import { hashPassword, isAllowedEmail } from '@/lib/auth';
+import { sendRegistrationCodeEmail } from '@/lib/email';
+import {
+  generateRegistrationCode,
+  hashRegistrationCode,
+  OTP_LIFETIME_MS,
+  OTP_RESEND_WAIT_MS,
+} from '@/lib/registrationOtp';
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { email, password, name } = body;
-
-    if (!email || typeof email !== 'string') {
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const password = body.password;
+    const name = typeof body.name === 'string' ? body.name.trim().slice(0, 255) : '';
+    if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      email.length > 255 ||
+      typeof password !== 'string' ||
+      password.length < 8 ||
+      password.length > 128
+    ) {
       return NextResponse.json(
-        { success: false, error: 'A valid email address is required.' },
+        { success: false, error: 'Enter a valid email and a password of 8–128 characters.' },
         { status: 400 }
       );
     }
-
-    if (!password || typeof password !== 'string' || password.length < 6) {
+    if (!isAllowedEmail(email))
       return NextResponse.json(
-        { success: false, error: 'Password must be at least 6 characters long.' },
-        { status: 400 }
-      );
-    }
-
-    const trimmedEmail = email.trim().toLowerCase();
-
-    if (!isAllowedEmail(trimmedEmail)) {
-      return NextResponse.json(
-        { success: false, error: 'This email is not authorized on this private workspace.' },
+        { success: false, error: 'This email is not authorized.' },
         { status: 403 }
       );
+    if (!process.env.DATABASE_URL || !process.env.RESEND_API_KEY) {
+      return NextResponse.json(
+        { success: false, error: 'Email verification is temporarily unavailable.' },
+        { status: 503 }
+      );
     }
 
-    const role = isAdminEmail(trimmedEmail) ? 'admin' : 'user';
-    const displayName =
-      (name && typeof name === 'string' && name.trim()) || trimmedEmail.split('@')[0];
-    const hashedPassword = await hashPassword(password);
-
-    let userId = 'user_' + Date.now();
-
-    if (process.env.DATABASE_URL) {
-      const existing = await db.select().from(users).where(eq(users.email, trimmedEmail)).limit(1);
-
-      if (existing.length > 0) {
-        const existingUser = existing[0];
-        if (existingUser.passwordHash) {
-          return NextResponse.json(
-            { success: false, error: 'An account with this email already exists. Please sign in.' },
-            { status: 409 }
-          );
-        }
-
-        await db
-          .update(users)
-          .set({
-            passwordHash: hashedPassword,
-            name: existingUser.name || displayName,
-            role: isAdminEmail(trimmedEmail) ? 'admin' : existingUser.role,
-            updatedAt: new Date(),
-          })
-          .where(eq(users.id, existingUser.id));
-
-        userId = existingUser.id;
-      } else {
-        const inserted = await db
-          .insert(users)
-          .values({
-            email: trimmedEmail,
-            name: displayName,
-            role,
-            passwordHash: hashedPassword,
-          })
-          .returning({ id: users.id });
-
-        if (inserted.length > 0) {
-          userId = inserted[0].id;
-        }
-      }
+    const [existing] = await db
+      .select({ passwordHash: users.passwordHash })
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+    if (existing?.passwordHash)
+      return NextResponse.json(
+        { success: false, error: 'An account with this email already exists. Please sign in.' },
+        { status: 409 }
+      );
+    const [pending] = await db
+      .select({ sentAt: pendingRegistrations.sentAt })
+      .from(pendingRegistrations)
+      .where(eq(pendingRegistrations.email, email))
+      .limit(1);
+    if (pending && Date.now() - pending.sentAt.getTime() < OTP_RESEND_WAIT_MS) {
+      return NextResponse.json(
+        { success: false, error: 'Please wait a minute before requesting another code.' },
+        { status: 429 }
+      );
     }
 
-    const sessionToken = await createSessionToken({
-      sub: userId,
-      email: trimmedEmail,
-      name: displayName,
-      role,
+    const code = generateRegistrationCode();
+    const codeHash = hashRegistrationCode(email, code);
+    const values = {
+      email,
+      name: name || email.split('@')[0],
+      passwordHash: await hashPassword(password),
+      codeHash,
+      expiresAt: new Date(Date.now() + OTP_LIFETIME_MS),
+      sentAt: new Date(),
+      attempts: 0,
+    };
+    await db.insert(pendingRegistrations).values(values).onConflictDoUpdate({
+      target: pendingRegistrations.email,
+      set: values,
     });
-
-    const origin =
-      request.headers.get('origin') || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-    const dashboardUrl = `${origin}/dashboard`;
-
-    try {
-      if (typeof sendWelcomeEmail === 'function') {
-        sendWelcomeEmail({
-          to: trimmedEmail,
-          userName: displayName,
-          dashboardUrl,
-        }).catch((emailErr) => {
-          console.warn('Welcome email dispatch skipped:', emailErr);
-        });
-      }
-    } catch (emailDispatchErr) {
-      console.warn('Welcome email trigger failed:', emailDispatchErr);
+    if (!(await sendRegistrationCodeEmail(email, code))) {
+      await db
+        .delete(pendingRegistrations)
+        .where(
+          and(eq(pendingRegistrations.email, email), eq(pendingRegistrations.codeHash, codeHash))
+        );
+      return NextResponse.json(
+        { success: false, error: 'Could not send the verification email. Please try again.' },
+        { status: 503 }
+      );
     }
-
-    const response = NextResponse.json({
-      success: true,
-      redirect: '/dashboard',
-    });
-
-    response.cookies.set({
-      name: AUTH_COOKIE_NAME,
-      value: sessionToken,
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 30,
-    });
-
-    return response;
-  } catch (err: unknown) {
-    console.error('Registration error:', err);
-    const errorMessage = err instanceof Error ? err.message : 'Registration failed';
-    return NextResponse.json({ success: false, error: errorMessage }, { status: 500 });
+    return NextResponse.json({ success: true, verificationRequired: true, email });
+  } catch (error) {
+    console.error('Registration start failed:', error);
+    return NextResponse.json(
+      { success: false, error: 'Could not start registration. Please try again.' },
+      { status: 500 }
+    );
   }
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { Sparkles, Lock } from 'lucide-react';
 import { EmailPasswordForm } from './EmailPasswordForm';
 import { SignUpForm } from './SignUpForm';
@@ -81,6 +82,11 @@ export function AuthCard() {
         <Lock className="w-3 h-3 text-(--accent-primary)" />
         <span>Secure Authentication | Instant Access</span>
       </div>
+      <p className="text-center text-[11px] text-(--text-muted)">
+        <Link href="/location-data" className="underline hover:text-(--text-primary)">
+          How sign-in location data is used
+        </Link>
+      </p>
     </div>
   );
 }
