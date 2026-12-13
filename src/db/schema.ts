@@ -39,6 +39,27 @@ export const users = pgTable(
   ]
 );
 
+export const resumes = pgTable(
+  'resumes',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    title: varchar('title', { length: 120 }).notNull(),
+    role: varchar('role', { length: 80 }).notNull(),
+    fileName: varchar('file_name', { length: 255 }).notNull(),
+    fileSize: integer('file_size').notNull(),
+    pdfBase64: text('pdf_base64').notNull(),
+    shareToken: varchar('share_token', { length: 64 }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('idx_resumes_user_id').on(table.userId),
+    uniqueIndex('idx_resumes_share_token').on(table.shareToken),
+  ]
+);
+
 // Workspaces / Job Pods Table (Collaborative Cohorts)
 export const workspaces = pgTable(
   'workspaces',
@@ -189,6 +210,7 @@ export const telemetryEvents = pgTable(
 // Drizzle Relations
 export const usersRelations = relations(users, ({ many }) => ({
   jobs: many(jobs),
+  resumes: many(resumes),
   publicJobs: many(publicJobs),
   ownedWorkspaces: many(workspaces),
   workspaceMemberships: many(workspaceMembers),
@@ -251,3 +273,4 @@ export type NewWorkspaceMember = typeof workspaceMembers.$inferInsert;
 export type AuthEvent = typeof authEvents.$inferSelect;
 export type NewAuthEvent = typeof authEvents.$inferInsert;
 export type TelemetryEvent = typeof telemetryEvents.$inferSelect;
+export type Resume = typeof resumes.$inferSelect;

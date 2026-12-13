@@ -6,6 +6,7 @@ import { PipelineView } from './PipelineView';
 import { AnalyticsView } from './AnalyticsView';
 import { SettingsView } from './SettingsView';
 import { ProfileView } from './ProfileView';
+import { ResumesView } from './ResumesView';
 import { FeedView } from '../feed/FeedView';
 import { PodFeedView } from '../pod/PodFeedView';
 import { PipelineMetrics } from './pipelineViewTypes';
@@ -109,6 +110,8 @@ export function DashboardTabContent(props: DashboardTabContentProps) {
           isSyncing={isSyncing}
         />
       )}
+
+      {activeTab === 'resumes' && <ResumesView />}
 
       {activeTab === 'analytics' && (
         <AnalyticsView

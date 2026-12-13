@@ -6,6 +6,8 @@ import { verifySessionToken, isAllowedEmail, AUTH_COOKIE_NAME } from '@/lib/auth
 const PUBLIC_PATHS = [
   '/',
   '/login',
+  '/resume/',
+  '/api/public/resumes/',
   '/reset-password',
   '/api/auth',
   '/api/telegram-webhook',

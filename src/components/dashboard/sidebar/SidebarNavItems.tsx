@@ -1,7 +1,16 @@
 'use client';
 
 import React from 'react';
-import { LayoutDashboard, Users, Globe, BarChart3, Settings2, User, Settings } from 'lucide-react';
+import {
+  LayoutDashboard,
+  Users,
+  Globe,
+  FileText,
+  BarChart3,
+  Settings2,
+  User,
+  Settings,
+} from 'lucide-react';
 import { DashboardTab } from '../DashboardNavTabs';
 
 interface SidebarNavItemsProps {
@@ -47,6 +56,7 @@ export function SidebarNavItems({
       ? [{ id: 'pod' as const, label: 'Pod Feed', icon: Users, badge: podJobCount }]
       : []),
     { id: 'feed' as const, label: 'Explore', icon: Globe },
+    { id: 'resumes' as const, label: 'Resumes', icon: FileText },
     { id: 'analytics' as const, label: 'Analytics', icon: BarChart3 },
     { id: 'settings' as const, label: 'Settings', icon: Settings2 },
     { id: 'profile' as const, label: 'Profile', icon: User },
